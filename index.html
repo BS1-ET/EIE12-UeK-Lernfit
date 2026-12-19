@@ -137,6 +137,15 @@ tr.ich td{background:var(--schule-hell);font-weight:bold}
 .svgbox{margin:10px 0}.svgbox svg{width:100%;height:auto;display:block;border:1px solid var(--linie);border-radius:8px}
 .testband{background:var(--gelb);color:#000;text-align:center;font-size:12px;font-weight:bold;padding:3px}
 
+.streu-steuer{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:8px 0}
+.streu-anzeige{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;margin:8px 0}
+@media(max-width:600px){.streu-anzeige{grid-template-columns:1fr}}
+.slstatus{padding:8px 12px;border-radius:8px;background:var(--gruen-hell);font-weight:bold}
+.slstatus.warn{background:var(--gelb-hell)}.slstatus.alarm{background:var(--rot-hell);color:var(--rot)}
+.bmz-anzeige{font-family:Consolas,monospace;background:#102027;color:#b9f6ca;border-radius:8px;padding:10px 12px;margin:10px 0;border-left:6px solid #2e7d32}
+.bmz-anzeige .klein{color:#90a4ae;font-family:Arial}
+.bmz-anzeige.stoer{color:#ffe082;border-left-color:#f9a825}.bmz-anzeige.alarm{color:#ff8a80;border-left-color:#C62828}
+
 </style>
 <meta name="color-scheme" content="light dark">
 <script>/*BS1-DARKMODE*/try{var t=localStorage.getItem("lernfit_thema")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;}catch(e){}function themaWechseln(){var d=document.documentElement,t=d.dataset.theme==="dark"?"light":"dark";d.dataset.theme=t;try{localStorage.setItem("lernfit_thema",t)}catch(e){}document.querySelectorAll(".themaknopf").forEach(function(b){b.textContent=t==="dark"?"☀️ Hell":"🌙 Dunkel"})}document.addEventListener("DOMContentLoaded",function(){var t=document.documentElement.dataset.theme;document.querySelectorAll(".themaknopf").forEach(function(b){b.textContent=t==="dark"?"☀️ Hell":"🌙 Dunkel"})});</script>
@@ -144,7 +153,7 @@ tr.ich td{background:var(--schule-hell);font-weight:bold}
 /* BS1-DARKMODE */
 html[data-theme=dark]{color-scheme:dark;--schule-hell:#192c3a;--rot-hell:#351b18;--grau:#e4e5e7;--linie:#383a3d;--bg:#222224;--gruen-hell:#233324;--gelb-hell:#3c3417;--blau-hell:#192c3a}
 html[data-theme=dark] body{background-color:#121418;color:#e6e8eb}
-html[data-theme=dark] body{color:#e4e5e7}html[data-theme=dark] header{background:#1c1c1c}html[data-theme=dark] header .ober{color:#75abe9}html[data-theme=dark] nav{background:#1c1c1c}html[data-theme=dark] nav button{background:#1c1c1c}html[data-theme=dark] h2{color:#75abe9}html[data-theme=dark] .karte{background:#1c1c1c}html[data-theme=dark] .alltag{background:#2a3320}html[data-theme=dark] .alltag details{background:#1c1c1c}html[data-theme=dark] .merke{background:#252829}html[data-theme=dark] .station{background:#1c1c1c}html[data-theme=dark] .station.zu{background:#212121}html[data-theme=dark] .station p{color:#e4e5e7}html[data-theme=dark] .station .nr{color:#75abe9}html[data-theme=dark] .balken{background:#2b2b2b}html[data-theme=dark] .status{color:#e4e5e7}html[data-theme=dark] .badge{background:#2b2b2b}html[data-theme=dark] .btn.zweit{background:#1c1c1c;color:#75abe9}html[data-theme=dark] .seite{background:#1c1c1c}html[data-theme=dark] .fach span{background:#2b2b2b}html[data-theme=dark] .optionen label{background:#1c1c1c}html[data-theme=dark] .optionen label:hover{background:#212121}html[data-theme=dark] input[type=text],html[data-theme=dark] select{border:1px solid #5c5c5c}html[data-theme=dark] .fortschritt{color:#e4e5e7}html[data-theme=dark] th{background:#252829}html[data-theme=dark] .klein{color:#e4e5e7}html[data-theme=dark] footer{color:#e4e5e7}html[data-theme=dark] .formel{background:#1c1c1c}html[data-theme=dark] .anzeige div{background:#252829}html[data-theme=dark] .szene{background:#1c1c1c}html[data-theme=dark] .tb{background:#192c3a}html[data-theme=dark] .btn.zweit.klein{color:#75abe9}html[data-theme=dark] #gmleiste .btn.zweit{background:#1c1c1c}html[data-theme=dark] .akku{background:#2b2b2b}html[data-theme=dark] .abz div{background:#212121}html[data-theme=dark] .abz small{color:#e4e5e7}html[data-theme=dark] .testband{color:#e6e6e6}
+html[data-theme=dark] body{color:#e4e5e7}html[data-theme=dark] header{background:#1c1c1c}html[data-theme=dark] header .ober{color:#75abe9}html[data-theme=dark] nav{background:#1c1c1c}html[data-theme=dark] nav button{background:#1c1c1c}html[data-theme=dark] h2{color:#75abe9}html[data-theme=dark] .karte{background:#1c1c1c}html[data-theme=dark] .alltag{background:#2a3320}html[data-theme=dark] .alltag details{background:#1c1c1c}html[data-theme=dark] .merke{background:#252829}html[data-theme=dark] .station{background:#1c1c1c}html[data-theme=dark] .station.zu{background:#212121}html[data-theme=dark] .station p{color:#e4e5e7}html[data-theme=dark] .station .nr{color:#75abe9}html[data-theme=dark] .balken{background:#2b2b2b}html[data-theme=dark] .status{color:#e4e5e7}html[data-theme=dark] .badge{background:#2b2b2b}html[data-theme=dark] .btn.zweit{background:#1c1c1c;color:#75abe9}html[data-theme=dark] .seite{background:#1c1c1c}html[data-theme=dark] .fach span{background:#2b2b2b}html[data-theme=dark] .optionen label{background:#1c1c1c}html[data-theme=dark] .optionen label:hover{background:#212121}html[data-theme=dark] input[type=text],html[data-theme=dark] select{border:1px solid #5c5c5c}html[data-theme=dark] .fortschritt{color:#e4e5e7}html[data-theme=dark] th{background:#252829}html[data-theme=dark] .klein{color:#e4e5e7}html[data-theme=dark] footer{color:#e4e5e7}html[data-theme=dark] .formel{background:#1c1c1c}html[data-theme=dark] .anzeige div{background:#252829}html[data-theme=dark] .szene{background:#1c1c1c}html[data-theme=dark] .tb{background:#192c3a}html[data-theme=dark] .btn.zweit.klein{color:#75abe9}html[data-theme=dark] #gmleiste .btn.zweit{background:#1c1c1c}html[data-theme=dark] .akku{background:#2b2b2b}html[data-theme=dark] .abz div{background:#212121}html[data-theme=dark] .abz small{color:#e4e5e7}html[data-theme=dark] .testband{color:#e6e6e6}html[data-theme=dark] .slstatus.alarm{color:#de7d7d}
 html[data-theme=dark] input,html[data-theme=dark] select,html[data-theme=dark] textarea{background-color:#1c1f25;color:#e6e8eb;border-color:#59606b}html[data-theme=dark] input::placeholder{color:#7d838c}html[data-theme=dark] a{color:#90caf9}html[data-theme=dark] main svg:not(.icon):not([width="16"]):not([width="20"]):not([width="24"]),html[data-theme=dark] canvas{background-color:#fff;border-radius:6px;filter:brightness(.92)}html[data-theme=dark] header img,html[data-theme=dark] header .logo{background:#fff;border-radius:8px;padding:3px 6px}html[data-theme=dark] header .logo svg{background:none;filter:none}
 .themaknopf{border:1px solid rgba(128,128,128,.55);background:transparent;color:inherit;border-radius:18px;padding:6px 12px;cursor:pointer;font-size:14px;white-space:nowrap}header .themaknopf{margin-left:auto}.themaknopf.schwebend{position:fixed;top:8px;right:10px;z-index:99;background:rgba(255,255,255,.92);color:#202124}html[data-theme=dark] .themaknopf.schwebend{background:rgba(28,31,37,.92);color:#e6e8eb}@media print{.themaknopf{display:none}}
 </style>
@@ -842,7 +851,7 @@ function gmLeiste(){
  const el=$("#gmleiste"); if(!el) return;
  if(!gm.an){el.innerHTML=`<span class="klein">🎮 Gaming-Modus ist aus – du lernst ohne Punkte.</span> <button class="btn zweit klein" onclick="gmSchalten(true)">einschalten</button>`;return;}
  const r=gmRang(),u=gmUptime(),h=gm.tage[gmHeute()]||0;
- el.innerHTML=`<span class="gmname" onclick="zeige('arena')">${gm.pseudo||"Gast"}</span>
+ el.innerHTML=`<span class="gmname" onclick="gmArenaOeffnen()">${gm.pseudo||"Gast"}</span>
   <span title="Rang">${r.icon} ${gmRangText(r)}</span>
   <span title="Volt gesamt"><b>⚡ ${gm.volt} V</b></span>
   <span title="Uptime: Wochen in Folge mit mindestens ${GM.WOCHENZIEL} Lerntagen">🔥 Uptime ${u.uptime} Wo.</span>
@@ -855,11 +864,14 @@ function gmSchalten(an){
 }
 
 /* ---------- Arena ---------- */
-function seiteArena(){
- nav("arena");
+let GM_ZIEL=null;
+function gmArenaOeffnen(){ if(typeof zeige==="function"&&typeof THEMEN!=="undefined") zeige("arena"); else { const a=$("#arena"); if(a) a.scrollIntoView({behavior:"smooth"}); } }
+function seiteArena(ziel){
+ if(ziel) GM_ZIEL=ziel; ziel=ziel||GM_ZIEL;
+ if(!ziel&&typeof nav==="function") nav("arena");
  const r=gmRang(),u=gmUptime(),h=gm.tage[gmHeute()]||0;
  const online=gmOnline();
- $("#app").innerHTML=`<div id="arena">
+ (ziel?$(ziel):$("#app")).innerHTML=`<div id="arena">
  <div class="karte arena-kopf">
   <div><div class="klein">${gm.karte?`Karte ${String(gm.karte.nr).padStart(2,"0")} · ${gm.karte.klasse.toUpperCase()}`:"ohne Karte (nur dieses Gerät)"}</div>
    <h2 style="margin:4px 0">${gm.an?(gm.pseudo||"Gast"):"🎮 Gaming-Modus aus"}</h2>
@@ -884,7 +896,7 @@ function seiteArena(){
   <li><b>🔥 Uptime:</b> Wochen in Folge mit mindestens <b>${GM.WOCHENZIEL} Lerntagen</b> (Mo–So) – im Block <b>und</b> in der Zeit im Betrieb. Einmal pro Monat rettet dich ein <b>🃏 Joker</b>. In den Ferien pausiert die Uptime.</li>
   <li><b>🔋 Klassen-Akku:</b> Alle Lerntage der Klasse in dieser Woche. Voll ist er, wenn jede und jeder mit Gaming-Modus ${GM.WOCHENZIEL} Lerntage hat. Wer den Gaming-Modus ausschaltet, zählt nicht mit.</li>
   <li><b>⚡ Impuls:</b> Schick bis zu ${GM.IMPULSE_PRO_WOCHE} Mitschülern pro Woche einen Impuls. Erreicht er oder sie innerhalb von 3 Tagen ein Tagesziel, bekommt ihr beide +${GM.IMPULS} V.</li>
-  <li><b>🔗 Ein Konto:</b> Volt, Uptime und Rang gelten gemeinsam in allen EIE-12-Apps mit Gaming (Lernfit GuS-Test und Lernfit ÜuK), auf demselben Gerät und Browser.</li>
+  <li><b>🔗 Ein Konto:</b> Volt, Uptime und Rang gelten gemeinsam in allen Lern-Apps der EIE 12 (Startseite, Lernfit GuS, Lernfit ÜuK, BMA-Übungen, Kunsthaus-Tests). Mit deiner Lernkarte bist du überall angemeldet.</li>
   <li><b>🎲 Pseudonym:</b> Dein Name wird zufällig erzeugt – niemand in der Klasse sieht, wer du bist. Du kannst 3× neu würfeln.</li></ul></div>
  </div>`;
  if(online) gmKlasseLaden();
