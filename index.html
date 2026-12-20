@@ -291,7 +291,7 @@ const PF=(x1,y1,x2,y2,f="#C62828")=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="
 const MK=`<defs><marker id="pfr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#C62828"/></marker><marker id="pfb" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#1565c0"/></marker></defs>`;
 /* Antennensteckdose (Blocksymbol mit TV/R/SAT) */
 function DOSE(x,y,t="Dose"){return `<rect x="${x-22}" y="${y-16}" width="44" height="32" rx="6" fill="#fff" stroke="#000" stroke-width="2"/>${tx(x,y+5,t,"middle",11)}`;}
-const ABSCHLUSS=(x,y)=>`<rect x="${x-6}" y="${y}" width="12" height="22" fill="#fff" stroke="#000" stroke-width="2"/>${tx(x+10,y+15,"75 Ω","start",11)}`;
+const ABSCHLUSS=(x,y)=>`<line x1="${x}" y1="${y+4}" x2="${x}" y2="${y+22}" stroke="#000" stroke-width="2"/><line x1="${x-9}" y1="${y+4}" x2="${x+9}" y2="${y+4}" stroke="#000" stroke-width="3"/>${tx(x+13,y+9,"75 Ω","start",11)}`;
 
 /* ---------- Station 1: Frequenzen ---------- */
 const FREQ=[
@@ -344,7 +344,7 @@ function pegelTrainer(z){starteTrainer(z,"pegel",PEGEL_SKRIPT,pegelZufall);}
 function planViz(z){
  document.getElementById(z).innerHTML=`<div class="karte" style="margin:0"><h3 style="margin-top:0">Pegelplan zum Ausprobieren</h3>
  <div class="regler">
-  <label>Eingangspegel <input type="text" id="ppL" value="75" style="width:60px" oninput="ppZ()"> dBµV</label>
+  <label>Pegel am HÜP <input type="text" id="ppL" value="75" style="width:60px" oninput="ppZ()"> dBµV</label>
   <label>Verstärker <input type="text" id="ppV" value="0" style="width:55px" oninput="ppZ()"> dB</label>
   <label>Kabel <input type="text" id="ppl" value="20" style="width:55px" oninput="ppZ()"> m mit <input type="text" id="ppa" value="25" style="width:55px" oninput="ppZ()"> dB/100 m</label>
   <label>Verteiler <input type="text" id="ppVt" value="4" style="width:55px" oninput="ppZ()"> dB</label>
@@ -356,14 +356,26 @@ function planViz(z){
 function ppZ(){
  const g=id=>zahl(document.getElementById(id).value)||0;
  const L0=g("ppL"),V=g("ppV"),ak=g("ppl")*g("ppa")/100,vt=g("ppVt"),d=g("ppD"),mi=g("ppMin"),ma=g("ppMax");
- const st=[["Eingang",L0],["Verstärker +"+fx(V,1),L0+V],["Kabel −"+fx(ak,2),L0+V-ak],["Verteiler −"+fx(vt,1),L0+V-ak-vt],["Dose −"+fx(d,1),L0+V-ak-vt-d]];
+ const st=[["HÜP",L0],["Verstärker +"+fx(V,1),L0+V],["Kabel −"+fx(ak,2),L0+V-ak],["Verteiler −"+fx(vt,1),L0+V-ak-vt],["Dose −"+fx(d,1),L0+V-ak-vt-d]];
  const Y=v=>200-(v-20)*1.8;let s=MK;
  s+=`<rect x="50" y="${Y(ma)}" width="610" height="${Y(mi)-Y(ma)}" fill="#e8f5e9"/>`+tx(56,Y(ma)+14,"Pegelfenster","start",11,"#2e7d32");
  [20,40,60,80,100].forEach(v=>{s+=LN(50,Y(v),660,Y(v),"#ddd",1)+tx(45,Y(v)+4,v,"end",11,"#5f6368");});
  s+=tx(50,14,"Pegel in dBµV","start",11,"#5f6368");
  s+=`<polyline points="${st.map((p,i)=>(80+i*140)+","+Y(p[1])).join(" ")}" fill="none" stroke="#1565c0" stroke-width="3"/>`;
  st.forEach((p,i)=>{s+=`<circle cx="${80+i*140}" cy="${Y(p[1])}" r="5" fill="#1565c0"/>`+tx(80+i*140,Y(p[1])-10,fx(p[1],1),"middle",12,"#1565c0","bold")+tx(80+i*140,228,p[0],"middle",11);});
- document.getElementById("ppBild").innerHTML=sv(680,240,s);
+ let a=MK;const X=i=>80+i*140,yl=60;
+ a+=LN(X(0),yl,X(4),yl,"#000",2);
+ // Hausübergabepunkt als Start
+ a+=`<rect x="${X(0)-26}" y="${yl-18}" width="52" height="36" rx="4" fill="#fff" stroke="#000" stroke-width="2"/>`+tx(X(0),yl+5,"HÜP","middle",12,"#202124","bold")+tx(X(0),yl+30,"Übergabepunkt","middle",11)+tx(X(0),yl+44,fx(L0,1)+" dBµV","middle",11,"#1565c0","bold");
+ // Verstärker (Dreieck im Kasten, IEC)
+ a+=`<rect x="${X(1)-22}" y="${yl-18}" width="44" height="36" fill="#fff" stroke="#000" stroke-width="2"/><path d="M${X(1)-12} ${yl-12} L${X(1)+14} ${yl} L${X(1)-12} ${yl+12} z" fill="none" stroke="#000" stroke-width="2"/>`+tx(X(1),yl+30,"Verstärker","middle",11)+tx(X(1),yl+44,"+"+fx(V,1)+" dB","middle",11,"#2e7d32","bold");
+ // Kabel
+ a+=`<rect x="${X(2)-40}" y="${yl-5}" width="80" height="10" rx="5" fill="#424242"/>`+tx(X(2),yl-12,fx(g("ppl"),0)+" m Koaxkabel","middle",11)+tx(X(2),yl+30,"Kabel","middle",11)+tx(X(2),yl+44,"−"+fx(ak,2)+" dB","middle",11,"#C62828","bold");
+ // Verteiler
+ a+=`<rect x="${X(3)-20}" y="${yl-20}" width="40" height="40" fill="#fff" stroke="#000" stroke-width="2"/>`+tx(X(3),yl+5,"V","middle",13,"#202124","bold")+LN(X(3)+20,yl-12,X(3)+40,yl-26)+LN(X(3)+20,yl+12,X(3)+40,yl+26)+tx(X(3)+44,yl-24,"zu weiteren","start",9,"#5f6368")+tx(X(3)+44,yl+32,"Dosen","start",9,"#5f6368")+tx(X(3),yl+30+14,"","middle",11)+tx(X(3)-28,yl+30,"Verteiler","middle",11)+tx(X(3)-28,yl+44,"−"+fx(vt,1)+" dB","middle",11,"#C62828","bold");
+ // Dose
+ a+=`<circle cx="${X(4)}" cy="${yl}" r="18" fill="#fff" stroke="#000" stroke-width="2"/>`+tx(X(4),yl+4,"TV","middle",10)+tx(X(4),yl+30,"Antennendose","middle",11)+tx(X(4),yl+44,"−"+fx(d,1)+" dB","middle",11,"#C62828","bold");
+ document.getElementById("ppBild").innerHTML=`<p class="klein" style="margin:4px 0">So ist die Anlage aufgebaut – darunter siehst du, wie sich der Pegel von Bauteil zu Bauteil ändert:</p>`+sv(680,110,a)+sv(680,240,s);
  const e=st[4][1],ok=e>=mi&&e<=ma;
  document.getElementById("ppTxt").innerHTML=`<div class="feedback ${ok?'ok':'nein'}">Pegel an der Dose: <b>${fx(e,1)} dBµV</b> (≈ ${Math.pow(10,e/20)>=1000?fx(Math.pow(10,e/20)/1000,2)+" mV":fx(Math.pow(10,e/20),0)+" µV"}) – ${ok?'im Pegelfenster.':(e<mi?'zu niedrig: Verstärker nötig oder Dämpfung verringern.':'zu hoch: Dämpfungsglied oder weniger Verstärkung (Übersteuerung!).')}</div>`;
 }
@@ -381,13 +393,13 @@ function planZufall(){
 function planTrainer(z){starteTrainer(z,"plan",PLAN_SKRIPT,planZufall);}
 
 /* ---------- Station 4: Koaxialkabel ---------- */
-const KABEL=[[50,4.5],[470,11.5],[862,15.5],[950,17],[1500,21.5],[2150,28]];
+const KABEL=[[50,4.1],[100,5.7],[450,12.0],[860,17.1],[1000,18.5],[2150,28.4],[2400,29.9]];/* Kathrein LCD 111 A+, Gesamtkatalog 2025, Dämpfung in dB/100 m */
 function kabelViz(z){
  const s=MK+`<circle cx="150" cy="110" r="90" fill="#424242"/><circle cx="150" cy="110" r="78" fill="#b0bec5"/><circle cx="150" cy="110" r="70" fill="#cfd8dc" stroke="#78909c" stroke-dasharray="3 2"/><circle cx="150" cy="110" r="64" fill="#e0e0e0"/><circle cx="150" cy="110" r="58" fill="#fffde7" stroke="#bbb"/><circle cx="150" cy="110" r="10" fill="#d4a017"/>`
- +[["Mantel (PVC/PE)",200,22],["Geflecht (Außenleiter)",226,55],["Folie (Außenleiter)",222,90],["Dielektrikum (Schaum-PE)",210,130],["Innenleiter (Cu)",160,165]].map(([t,x,y],i)=>LN([150+88,150+74,150+67,150+40,150+8][i],[60,80,105,140,112][i],330,y+15,"#5f6368",1)+tx(335,y+19,t,"start",12)).join("");
+ +[["Mantel (PVC)",88,-62,30],["Geflecht (Außenleiter)",74,-38,68],["Folie (Außenleiter)",67,-14,106],["Dielektrikum (Schaum-PE)",40,12,144],["Innenleiter (Cu)",5,40,182]].map(([t,r,w,y])=>{const x0=150+r*Math.cos(w*Math.PI/180),y0=110+r*Math.sin(w*Math.PI/180);return `<circle cx="${x0}" cy="${y0}" r="2.5" fill="#202124"/>`+LN(x0,y0,328,y-4,"#5f6368",1)+tx(335,y,t,"start",12);}).join("");
  document.getElementById(z).innerHTML=`<div class="zwei"><div>${sv(520,220,s)}</div><div><div class="regler"><label>Länge <input type="range" id="kvL" min="5" max="100" value="30" oninput="kvZ()"> <b id="kvLt"></b></label>
   <label>Frequenz <select id="kvF" onchange="kvZ()">${KABEL.map(([f,a],i)=>`<option value="${i}" ${f===2150?"selected":""}>${f} MHz</option>`).join("")}</select></label></div><div class="anzeige"><div>Dämpfungsbelag <b id="kvA"></b></div><div>Kabeldämpfung <b id="kvD"></b></div></div>
-  <p class="klein">Beispielkabel, Richtwerte wie in einem Datenblatt (Angabe in dB/100 m). Je länger das Kabel und je höher die Frequenz, desto größer die Dämpfung.</p></div></div>`;
+  <p class="klein">Werte des Koaxialkabels Kathrein LCD 111 A+ (Datenblatt, dB/100 m). Je länger das Kabel und je höher die Frequenz, desto größer die Dämpfung.</p></div></div>`;
  kvZ();
 }
 function kvZ(){const l=+document.getElementById("kvL").value,[f,a]=KABEL[+document.getElementById("kvF").value];
@@ -397,6 +409,80 @@ function kabelZufall(){const l=zufall(8,60),i=Math.floor(Math.random()*KABEL.len
  return {f:`Teilnehmerleitung ${l} m, Frequenz ${f} MHz. Laut Datenblatt ${fx(a,1)} dB/100 m. Berechne die Kabeldämpfung.`,l:v,nk:2,einheit:"dB",hilfen:["a<sub>K</sub> = l · a' / 100 m"],weg:`a<sub>K</sub> = ${l} m · ${fx(a,1)} dB / 100 m = ${fx(v,2)} dB`};}
 function kabelTrainer(z){starteTrainer(z,"kabel",KABEL_SKRIPT,kabelZufall);}
 
+
+/* Kabeldämpfung: Herkunft und Rechnung */
+function kdBild(){
+ let s=MK;
+ // Kabelstück mit Pegel-Abnahme
+ s+=`<rect x="70" y="40" width="460" height="34" rx="17" fill="#424242"/><rect x="70" y="47" width="460" height="20" fill="#fffde7"/><rect x="70" y="54" width="460" height="6" fill="#d4a017"/>`;
+ s+=tx(40,62,"ein","end",12)+tx(560,62,"aus","start",12);
+ s+=BOX(10,90,110,38,"")+tx(65,106,"Pegel am Anfang","middle",11)+tx(65,122,"80,0 dBµV","middle",13,"#1565c0","bold");
+ s+=BOX(480,90,110,38,"")+tx(535,106,"Pegel am Ende","middle",11)+tx(535,122,"72,9 dBµV","middle",13,"#1565c0","bold");
+ s+=PF(130,110,470,110)+tx(300,92,"25 m bei 2150 MHz:  a = 25 m · 28,4 dB / 100 m = 7,1 dB","middle",12,"#C62828");
+ // Pegelverlauf
+ const Y=v=>150+(80-v)*6;
+ s+=LN(70,Y(80),530,Y(72.9),"#1565c0",3)+`<circle cx="70" cy="${Y(80)}" r="4" fill="#1565c0"/><circle cx="530" cy="${Y(72.9)}" r="4" fill="#1565c0"/>`+tx(300,Y(76.4)+20,"Pegel sinkt gleichmäßig mit der Länge","middle",11,"#1565c0");
+ // Ursachen
+ s+=tx(20,222,"Woher kommt die Dämpfung?","start",13,"#202124","bold");
+ // Skin-Effekt
+ s+=`<circle cx="55" cy="275" r="22" fill="#d4a017"/>`+tx(55,315,"niedrige","middle",11)+tx(55,329,"Frequenz","middle",11);
+ s+=`<circle cx="160" cy="275" r="22" fill="#fffde7" stroke="#bbb"/><circle cx="160" cy="275" r="19.5" fill="none" stroke="#d4a017" stroke-width="5"/>`+tx(160,315,"hohe Frequenz:","middle",11)+tx(160,329,"Strom nur außen","middle",11,"#5f6368");
+ [["① Leiterverluste: Bei hoher Frequenz fließt der Strom nur","außen im Innenleiter (Skin-Effekt) → mehr Widerstand."],
+  ["② Dielektrische Verluste: Die Isolierung (Dielektrikum)","erwärmt sich – je höher die Frequenz, desto mehr."],
+  ["③ Länge: Jeder Meter dämpft gleich viel →","doppelte Länge = doppelte Dämpfung in dB."]].forEach(([z1,z2],i)=>{s+=tx(225,252+i*40,z1,"start",12)+tx(243,268+i*40,z2,"start",12);});
+ return sv(600,350,s,620);
+}
+
+/* Erdung: gefährdeter und ungefährdeter Bereich (nach DIN EN 60728-11) */
+function erdBild(){
+ let s=MK+`<defs><pattern id="schraffR" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#ffebee"/><line x1="0" y1="0" x2="0" y2="8" stroke="#ef9a9a" stroke-width="3"/></pattern></defs>`;
+ const xl=170,xr=430,yT=150,yB=410,m=40,xF=300,yF=60; // 1 m = 40 px; Dach: Traufe (xl-20|yT) – First (xF|yF) – Traufe (xr+20|yT)
+ const k=(yT-yF)/(xF-xl+20),dy=2*m*Math.sqrt(1+k*k); // Dachneigung, senkrechter Abstand 2 m → vertikal dy
+ const yi=x=>yF+Math.abs(x-xF)*k+dy; // Linie 2 m unter der Dachfläche
+ const C="#1565c0",P="#6a1b9a"; // Erdungsleiter blau, Potentialausgleich violett
+ const lab=(x,y,t,a,f,w)=>{const bw=t.length*6.6+8,x0=a==="end"?x-bw+4:(a==="middle"?x-bw/2:x-4);return `<rect x="${x0}" y="${y-12}" width="${bw}" height="16" rx="3" fill="#fff" opacity=".92"/>`+tx(x,y,t,a,12,f,w);};
+ // gefährdet (Hintergrund), ungefährdet grün: Streifen an den Wänden + Gebäudeinneres mind. 2 m unter dem Dach
+ s+=`<rect x="0" y="0" width="600" height="${yB}" fill="url(#schraffR)"/>`;
+ s+=`<rect x="${xr}" y="${yT+2*m}" width="${1.5*m}" height="${yB-yT-2*m}" fill="#c8e6c9"/><rect x="${xl-1.5*m}" y="${yT+2*m}" width="${1.5*m}" height="${yB-yT-2*m}" fill="#c8e6c9"/>`;
+ s+=`<polygon points="${xl},${yi(xl)} ${xF},${yi(xF)} ${xr},${yi(xr)} ${xr},${yB} ${xl},${yB}" fill="#c8e6c9"/>`;
+ s+=`<polyline points="${xl},${yi(xl)} ${xF},${yi(xF)} ${xr},${yi(xr)}" fill="none" stroke="#2e7d32" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+ const yr=x=>yF+Math.abs(x-xF)*k;s+=`<polyline points="${xl},${yr(xl)} ${xl},${yB} ${xr},${yB} ${xr},${yr(xr)}" fill="none" stroke="#000" stroke-width="2"/><path d="M${xl-20} ${yT} L${xF} ${yF} L${xr+20} ${yT}" fill="none" stroke="#000" stroke-width="4"/>`;
+ s+=`<rect x="0" y="${yB}" width="600" height="30" fill="#d7ccc8"/>`+tx(590,yB+20,"Erdreich","end",11,"#5d4037");
+ s+=lab(xF,yi(xF)+50,"im Gebäude, mind. 2 m","middle","#2e7d32","bold")+lab(xF,yi(xF)+68,"unter dem Dach: ungefährdet","middle","#2e7d32","bold");
+ // 2 m senkrecht zur Dachfläche (rechte Dachseite) und 2 m unter dem First
+ const x1=360,y1=yF+(x1-xF)*k,nx=-k/Math.sqrt(1+k*k),ny=1/Math.sqrt(1+k*k);
+ s+=`<line x1="${x1}" y1="${y1}" x2="${x1+nx*2*m}" y2="${y1+ny*2*m}" stroke="#202124" stroke-width="1.5" marker-end="url(#pfr)"/>`+lab(x1+nx*m+12,y1+ny*m+4,"2 m","start","#202124","bold");
+ s+=LN(xF,yF,xF,yi(xF),"#202124",1.5)+LN(xF-6,yi(xF),xF+6,yi(xF),"#202124",1.5)+lab(xF-8,yF+48,"2 m","end","#202124","bold");
+ // Maße an der Wand rechts
+ const xm=xr+1.5*m;
+ s+=LN(xr+20,yT,xm+30,yT,"#202124",1,"4 3")+lab(xm+34,yT+4,"Dachkante","start","#202124");
+ s+=LN(xm+14,yT,xm+14,yT+2*m,"#202124",1.5)+LN(xm+8,yT,xm+20,yT)+LN(xm+8,yT+2*m,xm+20,yT+2*m)+lab(xm+24,yT+m+4,"mind. 2 m","start","#202124","bold");
+ s+=LN(xr,yT+2*m+14,xm,yT+2*m+14,"#202124",1.5)+LN(xr,yT+2*m+8,xr,yT+2*m+20)+LN(xm,yT+2*m+8,xm,yT+2*m+20)+lab(xm+6,yT+2*m+18,"max. 1,5 m","start","#202124","bold");
+ // Mast auf dem Dach
+ const xmst=340,yR=yF+(xmst-xF)*k;
+ s+=LN(xmst,30,xmst,yR,"#555",5)+LN(xmst,30,xmst+56,30,"#000",3)+[356,370,384,396].map(x=>LN(x,22,x,38,"#000",2)).join("")+`<path d="M352 44 Q 340 58 352 72" fill="#cfd8dc" stroke="#000" stroke-width="2"/>`;
+ s+=lab(412,24,"Mast auf dem Dach:","start","#C62828","bold")+lab(412,42,"gefährdeter Bereich","start","#C62828");
+ // Erdungsleiter (blau, durchgezogen): Mastfuß → First → linke Traufe → außen an der Wand → Haupterdungsschiene
+ s+=`<polyline points="${xmst},${yR} ${xF},${yF+4} ${xl-14},${yT+2} ${xl-14},${yB-14} ${xl+20},${yB-14}" fill="none" stroke="${C}" stroke-width="4"/>`;
+ s+=lab(xl-22,yT+40,"Erdungsleiter","end",C,"bold")+lab(xl-22,yT+58,"mind. 16 mm² Cu","end",C);
+ // Haupterdungsschiene + Fundamenterder
+ s+=`<rect x="${xl+20}" y="${yB-20}" width="130" height="12" fill="#fff" stroke="#000" stroke-width="2"/>`+tx(xl+85,yB-26,"Haupterdungsschiene","middle",10)+LN(xl+85,yB-8,xl+85,yB+18,"#000",2)+tx(xl+93,yB+22,"Fundamenterder","start",10,"#5d4037");
+ // Wandantenne nah am Haus: Spiegel zeigt nach außen, LNB liegt im 1,5-m-Bereich
+ const yw=yT+2*m+60;
+ s+=LN(xr,yw,xr+10,yw,"#000",3)+`<path d="M${xr+18} ${yw-20} Q ${xr+4} ${yw} ${xr+18} ${yw+20}" fill="#cfd8dc" stroke="#000" stroke-width="2"/>`+LN(xr+16,yw+16,xr+40,yw+3,"#000",2)+`<rect x="${xr+38}" y="${yw-5}" width="12" height="10" rx="2" fill="#fff" stroke="#000" stroke-width="2"/>`;
+ s+=lab(xr+6,yw+40,"Wandantenne mit LNB:","start","#2e7d32","bold")+lab(xr+6,yw+56,"ungefährdet","start","#2e7d32");
+ // Potentialausgleich (violett, gestrichelt)
+ s+=`<polyline points="${xmst-4},${yR+4} ${xmst-4},${yT+120} ${xr-60},${yT+120} ${xr-60},${yB-14} ${xl+150},${yB-14}" fill="none" stroke="${P}" stroke-width="2.5" stroke-dasharray="6 3"/>`;
+ s+=`<polyline points="${xr},${yw} ${xr-30},${yw} ${xr-30},${yB-14} ${xl+150},${yB-14}" fill="none" stroke="${P}" stroke-width="2.5" stroke-dasharray="6 3"/>`;
+ s+=lab(xr-66,yT+185,"Potentialausgleich","end",P,"bold")+lab(xr-66,yT+203,"mind. 4 mm² Cu","end",P);
+ // Legende
+ s+=`<rect x="10" y="${yB+40}" width="16" height="12" fill="url(#schraffR)" stroke="#C62828"/>`+tx(32,yB+51,"gefährdeter Bereich → Erdung und Potentialausgleich","start",12)+
+    `<rect x="10" y="${yB+60}" width="16" height="12" fill="#c8e6c9" stroke="#2e7d32"/>`+tx(32,yB+71,"ungefährdeter Bereich → nur Potentialausgleich","start",12)+
+    tx(32,yB+88,"ungefährdet: mind. 2 m unter Dachfläche bzw. Dachkante und weniger als 1,5 m von der Außenwand","start",11,"#5f6368")+
+    `<line x1="10" y1="${yB+102}" x2="26" y2="${yB+102}" stroke="${C}" stroke-width="4"/>`+tx(32,yB+106,"Erdungsleiter","start",12)+
+    `<line x1="140" y1="${yB+102}" x2="156" y2="${yB+102}" stroke="${P}" stroke-width="2.5" stroke-dasharray="6 3"/>`+tx(162,yB+106,"Potentialausgleichsleiter","start",12);
+ return sv(600,yB+116,s,620);
+}
 /* ---------- Station 5: Antennensteckdosen ---------- */
 let DV="ein";
 function doseViz(z){
@@ -404,14 +490,24 @@ function doseViz(z){
  dvZ();
 }
 function dvZ(){
- let s=MK,t="";
- if(DV==="ein"){s+=LN(40,60,190,60)+tx(40,50,"Eingang","start",12)+BOX(190,30,120,60,"")+tx(250,55,"Einzeldose","middle",12)+tx(250,72,"(Stichdose)","middle",11,"#5f6368")+LN(250,90,250,140)+tx(258,150,"TV/R/SAT","start",12)+PF(220,70,220,135)+tx(130,120,"Anschlussdämpfung","middle",12,"#C62828")+tx(130,136,"ca. 1–4 dB","middle",11,"#C62828");
+ let s=MK,t;const R=38,ring=(x,y,t1,t2)=>`<circle cx="${x}" cy="${y}" r="${R}" fill="#fff" stroke="#000" stroke-width="2"/>`+tx(x,y+(t2?-2:4),t1,"middle",11)+(t2?tx(x,y+12,t2,"middle",10,"#5f6368"):"");
+ if(DV==="ein"){
+  s+=LN(40,80,250-R,80)+tx(40,70,"Eingang","start",12)+ring(250,80,"Einzeldose","(Enddose)")+LN(250,80+R,250,160)+tx(258,170,"TV / R / SAT","start",12)+
+   PF(232,124,232,152)+tx(220,134,"Anschlussdämpfung","end",12,"#C62828")+tx(220,150,"ca. 1–4 dB","end",11,"#C62828");
   t="<b>Einzeldose:</b> nur ein Eingang, kein Ausgang zur nächsten Dose. Nur <b>Anschlussdämpfung</b> (klein). Einsatz am Ende einer Stichleitung (Sternstruktur) oder als letzte Dose einer Reihe (Enddose).";}
- else if(DV==="durch"){s+=LN(40,60,190,60)+tx(40,50,"Eingang","start",12)+BOX(190,30,120,60,"")+tx(250,55,"Durchgangsdose","middle",12)+LN(310,60,470,60)+tx(470,50,"Ausgang","end",12)+LN(250,90,250,140)+tx(258,150,"TV/R/SAT","start",12)+PF(205,45,450,45)+tx(330,26,"Durchgangsdämpfung ca. 1,5–2 dB","middle",12,"#C62828")+PF(220,70,220,135)+tx(130,120,"Anschlussdämpfung","middle",12,"#C62828")+tx(130,136,"größer, ca. 10–20 dB","middle",11,"#C62828")+`<path d="M280 135 C 300 110, 330 90, 360 70" fill="none" stroke="#1565c0" stroke-width="2.5" marker-end="url(#pfb)"/>`+tx(370,120,"Entkopplung","start",12,"#1565c0");
+ else if(DV==="durch"){
+  s+=LN(40,80,250-R,80)+tx(40,70,"Eingang","start",12)+ring(250,80,"Durchgangs-","dose")+LN(250+R,80,470,80)+tx(470,70,"Ausgang","end",12)+LN(250,80+R,250,160)+tx(258,170,"TV / R / SAT","start",12)+
+   PF(60,30,450,30)+tx(255,20,"Durchgangsdämpfung ca. 1,5–2 dB (Eingang → Ausgang)","middle",12,"#C62828")+
+   PF(232,124,232,152)+tx(220,134,"Anschlussdämpfung","end",12,"#C62828")+tx(220,150,"größer, ca. 10–20 dB","end",11,"#C62828")+
+   `<path d="M275 150 C 320 140, 350 115, 380 90" fill="none" stroke="#1565c0" stroke-width="2.5" marker-end="url(#pfb)"/>`+tx(330,160,"Entkopplung","start",12,"#1565c0");
   t="<b>Durchgangsdose:</b> Eingang und Ausgang zur nächsten Dose. <b>Durchgangsdämpfung</b> (klein) zum Ausgang, <b>Anschlussdämpfung</b> (größer) zum Teilnehmer. Die <b>Entkopplung</b> verhindert, dass Störungen eines Geräts an die Nachbardosen gelangen.";}
- else {s+=LN(20,60,90,60)+tx(20,50,"Verstärker","start",11);[0,1,2].forEach(i=>{const x=90+i*150;s+=BOX(x,40,90,40,i<2?"Durchgang":"Durchgang")+LN(x+45,80,x+45,110)+tx(x+45,125,"Wohnung "+(i+1),"middle",11);if(i<2)s+=LN(x+90,60,x+150,60);});s+=LN(480,60,530,60)+LN(530,60,530,72)+ABSCHLUSS(530,72);
-  t="<b>Dosen in Reihe (Stammleitung):</b> Alle Dosen bis auf die letzte sind Durchgangsdosen. Die letzte Dose ist eine Enddose – oder eine Durchgangsdose mit <b>75-Ω-Abschlusswiderstand</b> am Ausgang, sonst entstehen Reflexionen. Fällt eine Dose aus, sind alle folgenden ohne Signal.";}
- document.getElementById("dvBild").innerHTML=sv(580,170,s);document.getElementById("dvTxt").innerHTML=t;
+ else {
+  s+=LN(10,80,90-R,80)+tx(10,72,"Eingang","start",11);
+  [0,1,2].forEach(i=>{const x=90+i*170;s+=ring(x,80,"Dose "+(i+1),"Durchgang")+LN(x,80+R,x,160)+tx(x,174,"Wohnung "+(i+1),"middle",11)+PF(x-14,124,x-14,152)+tx(x+8,146,"Anschluss","start",11,"#C62828");if(i<2)s+=LN(x+R,80,x+170-R,80);});
+  s+=LN(430+R,80,540,80)+LN(540,71,540,89,"#000",3)+tx(546,84,"75 Ω","start",11);
+  s+=`<path d="M40 34 L520 34" stroke="#1565c0" stroke-width="2.5" marker-end="url(#pfb)"/>`+tx(280,24,"Durchgang: von vorne nach hinten durch alle Dosen","middle",12,"#1565c0");
+  t="<b>Dosen in Reihe (Stammleitung):</b> Das Signal läuft <b>durch</b> jede Dose zur nächsten (blau, Durchgangsdämpfung). In jeder Dose geht ein kleiner Teil <b>nach unten in die Wohnung</b> – das ist der Anschluss (rot, Anschlussdämpfung). Am Ausgang der letzten Durchgangsdose sitzt ein <b>75-Ω-Abschlusswiderstand</b> (alternativ: Enddose), sonst entstehen Reflexionen. Fällt eine Dose aus, sind alle folgenden ohne Signal.";}
+ document.getElementById("dvBild").innerHTML=sv(600,185,s);document.getElementById("dvTxt").innerHTML=t;
 }
 
 /* ---------- Station 6: Verteiler und Abzweiger ---------- */
@@ -422,12 +518,12 @@ function vaZ(){
  if(VA==="vt"){s+=LN(20,100,140,100)+tx(20,90,"Eingang","start",12)+BOX(140,40,110,120,"")+tx(195,95,"Verteiler","middle",12)+tx(195,112,"4-fach","middle",11,"#5f6368");
   [0,1,2,3].forEach(i=>{const y=55+i*30;s+=LN(250,y,400,y);if(offen&&i===3)s+=tx(410,y+5,"offen! → Reflexionen","start",12,"#C62828");else if(i===3&&!offen)s+=LN(400,y,410,y)+`<rect x="410" y="${y-8}" width="22" height="16" fill="#fff" stroke="#000" stroke-width="2"/>`+tx(440,y+5,"→ TN "+(i+1),"start",11);else s+=tx(410,y+5,"→ Teilnehmer "+(i+1)+": − ca. 7,5 dB","start",12);});
   t=`<div class="hinweis"><b>Verteiler:</b> teilt das Signal <b>gleichmäßig</b> auf alle Ausgänge auf. Jeder Ausgang hat die gleiche <b>Verteildämpfung</b> (Richtwerte: 2-fach ca. 4 dB, 4-fach ca. 7–8 dB, 8-fach ca. 11–12 dB). Vorteil: niedrige Dämpfung bei wenigen Ausgängen. Nachteil: nicht kaskadierbar.</div>`;}
- else {s+=LN(20,60,140,60)+tx(20,50,"Stamm ein","start",12)+BOX(140,30,220,60,"")+tx(250,65,"Abzweiger 4-fach","middle",12)+LN(360,60,480,60)+tx(480,50,"Stamm weiter","end",12)+PF(150,40,470,40)+tx(310,22,"Durchgangsdämpfung ca. 2–6 dB","middle",12,"#C62828");
-  [0,1,2,3].forEach(i=>{const x=170+i*50;s+=LN(x,90,x,150);if(offen&&i===3)s+=tx(x,170,"offen!","middle",12,"#C62828");else s+=tx(x,170,"A"+(i+1),"middle",11);});
-  s+=tx(470,140,"Abzweigdämpfung","start",12,"#C62828")+tx(470,156,"ca. 12–20 dB","start",11,"#C62828")+LN(470,135,330,120,"#C62828",1);
+ else {s+=LN(20,80,140,80)+tx(20,70,"Stamm ein / IN","start",12)+BOX(140,50,220,60,"")+tx(250,85,"Abzweiger 4-fach","middle",12)+LN(360,80,480,80)+tx(480,70,"Stamm aus / OUT","end",12)+PF(40,30,470,30)+tx(255,20,"Durchgangsdämpfung ca. 2–6 dB (IN → OUT)","middle",12,"#C62828");
+  [0,1,2,3].forEach(i=>{const x=170+i*50;s+=LN(x,110,x,165);if(offen&&i===3)s+=tx(x,182,"offen!","middle",12,"#C62828");else s+=tx(x,182,"A"+(i+1),"middle",11);});
+  s+=PF(380,125,335,140)+tx(385,125,"Abzweigdämpfung","start",12,"#C62828")+tx(385,141,"ca. 12–20 dB","start",11,"#C62828");
   t=`<div class="hinweis"><b>Abzweiger:</b> zweigt nur einen <b>kleinen Teil</b> des Signals ab, der Rest läuft mit geringer <b>Durchgangsdämpfung</b> weiter. Die <b>Abzweigdämpfung</b> ist groß. Vorteil: gute Entkopplung, <b>kaskadierbar</b> (Baumstruktur). Nachteil: hohe Dämpfung am Abzweig. Am Stammende einen 75-Ω-Abschluss setzen.</div>`;}
  if(offen)t+=`<div class="achtung"><b>Achtung:</b> Nicht benutzte Ausgänge müssen mit einem <b>75-Ω-Abschlusswiderstand</b> abgeschlossen werden. Nur dann gelten die Dämpfungs- und Entkopplungswerte aus dem Datenblatt, sonst entstehen Reflexionen.</div>`;
- document.getElementById("vaBild").innerHTML=sv(600,185,s);document.getElementById("vaTxt").innerHTML=t;
+ document.getElementById("vaBild").innerHTML=sv(600,195,s);document.getElementById("vaTxt").innerHTML=t;
 }
 
 /* ---------- Station 7: Netzstrukturen ---------- */
@@ -442,23 +538,36 @@ function netzViz(z){document.getElementById(z).innerHTML=`<div style="margin-bot
 function nzZ(){
  let s=MK+BOX(20,150,60,40,"HÜP");const rot="#C62828",d=(x,y,aus)=>`<circle cx="${x}" cy="${y}" r="13" fill="${aus?'#eee':'#e3f2fd'}" stroke="${aus?'#aaa':'#1565c0'}" stroke-width="2"/>${aus?tx(x,y+4,"✗","middle",12,rot):""}`;
  const brk=(x,y)=>`<path d="M${x-8} ${y-8} l16 16 M${x+8} ${y-8} l-16 16" stroke="${rot}" stroke-width="3"/>`;
- if(NZ==="reihe"){s+=LN(80,170,120,170)+LN(120,170,120,40);[0,1,2,3].forEach(i=>{const y=150-i*35;const aus=NB&&i>=2;s+=d(150,y,aus)+LN(120,y,137,y);});if(NB)s+=brk(120,100);}
+ if(NZ==="reihe"){s+=LN(80,170,120,170)+LN(120,170,120,22)+ABSCHLUSS(120,0);[0,1,2,3].forEach(i=>{const y=145-i*35;const aus=NB&&i>=2;s+=d(120,y,aus)+tx(142,y+4,"Wohnung "+(i+1),"start",11,"#5f6368");});if(NB)s+=brk(120,93);}
  else if(NZ==="stern"){s+=BOX(110,150,50,40,"V")+LN(80,170,110,170);[0,1,2,3].forEach(i=>{const x=220+i*80,y=60;const aus=NB&&i===1;s+=`<polyline points="160,${160+i*8} ${x},${160+i*8} ${x},${y+13}" fill="none" stroke="#000" stroke-width="2"/>`+d(x,y,aus);});if(NB)s+=brk(300,120);}
- else if(NZ==="baum"){s+=BOX(110,150,50,40,"V")+LN(80,170,110,170);[0,1].forEach(j=>{const x=240+j*180;s+=`<polyline points="160,${165+j*10} ${x},${165+j*10} ${x},30" fill="none" stroke="#000" stroke-width="2"/>`;[0,1,2].forEach(i=>{const y=130-i*45;const aus=NB&&j===0&&i>=1;s+=BOX(x-10,y-8,20,16,"")+LN(x+10,y,x+40,y)+d(x+55,y,aus);});});if(NB)s+=brk(240,105);}
- else {s+=LN(80,170,110,170)+LN(110,170,110,30);[0,1,2].forEach(i=>{const y=150-i*55;s+=BOX(130,y-12,40,24,"V")+LN(110,y,130,y);[0,1,2].forEach(k=>{const x=230+k*80;const aus=NB&&i===1&&k===2;s+=LN(170,y,x-13,y-0)+d(x,y,aus);});});if(NB)s+=brk(390,95);}
+ else if(NZ==="baum"){s+=BOX(110,150,50,40,"V")+LN(80,170,110,170);[0,1].forEach(j=>{const x=240+j*180;s+=`<polyline points="160,${165+j*10} ${x},${165+j*10} ${x},30" fill="none" stroke="#000" stroke-width="2"/>`+ABSCHLUSS(x,8);[0,1,2].forEach(i=>{const y=130-i*42;const aus=NB&&j===0&&i>=1;s+=d(x,y,aus);});});if(NB)s+=brk(240,109);}
+ else {s+=LN(80,170,120,170)+LN(120,170,120,22)+ABSCHLUSS(120,0);[0,1,2].forEach(i=>{const y=150-i*55;s+=LN(135,y,420,y)+`<rect x="105" y="${y-13}" width="30" height="26" fill="#fff" stroke="#000" stroke-width="2"/>`+tx(120,y+5,"A","middle",13,"#202124","bold")+tx(165,y-6,"Etage "+(i+1),"middle",10,"#5f6368")+LN(420,y,436,y)+LN(436,y-9,436,y+9,"#000",3)+tx(442,y+4,"75 Ω","start",11);[0,1,2].forEach(k=>{const x=230+k*65;const aus=NB&&i===1&&k>=1;s+=d(x,y,aus);});});if(NB)s+=brk(262,95);}
  const N=NETZ[NZ];
- document.getElementById("nzBild").innerHTML=sv(560,210,s);
+ document.getElementById("nzBild").innerHTML=sv(560,200,s);
  document.getElementById("nzTxt").innerHTML=`<h3>${N.n}</h3><div class="zwei"><div class="merke"><b>Vorteile</b><ul>${N.pro.map(x=>`<li>${x}</li>`).join("")}</ul></div><div class="achtung"><b>Nachteile</b><ul>${N.contra.map(x=>`<li>${x}</li>`).join("")}</ul></div></div>${NB?`<div class="hinweis">⚡ Leitungsbruch: Graue Dosen haben kein Signal mehr.</div>`:""}`;
 }
 
 /* ---------- Station 8: Mast ---------- */
 function mastViz(z){
- const s=MK+LN(150,20,150,300,"#555",6)+`<rect x="120" y="230" width="60" height="12" fill="#8d6e63"/>`+tx(190,240,"obere Einspannstelle (Mastschelle)","start",11)+
- `<g>${LN(100,40,200,40,"#000",3)}${[110,130,150,170,190].map(x=>LN(x,32,x,48,"#000",2)).join("")}</g>`+tx(210,44,"F1 = 39 N","start",12)+
- `<g>${LN(95,90,205,90,"#000",3)}${[105,125,145,165,185,200].map(x=>LN(x,80,x,100,"#000",2)).join("")}</g>`+tx(210,94,"F2 = 59 N","start",12)+
- `<path d="M150 140 q -55 30 0 60" fill="#cfd8dc" stroke="#000" stroke-width="2"/>`+tx(210,175,"F3 = 730 N (Sat 90 cm)","start",12)+
- [[40,"l1"],[90,"l2"],[170,"l3"]].map(([y,t],i)=>LN(64+i*24,y,64+i*24,236,"#1565c0",1.5,"4 3")+tx(68+i*24,y+12,t,"start",11,"#1565c0")).join("")+tx(40,295,"l1 = 3,5 m · l2 = 2,5 m · l3 = 1,5 m","start",12,"#1565c0");
- document.getElementById(z).innerHTML=`<div class="zwei"><div>${sv(420,310,s)}</div><div><p>Biegemoment je Antenne: <span class="formel">M<sub>b</sub> = F<sub>W</sub> · l</span>, l = Abstand bis zur oberen Einspannstelle.</p>
+ const yE=250,yU=yE+95; // obere und untere Einspannstelle
+ let s=MK+`<path d="M20 ${yE+40} L380 ${yE+40}" stroke="#8d6e63" stroke-width="3"/>`+tx(375,yE+34,"Dach","end",11,"#8d6e63")+
+ LN(150,22,150,yU+12,"#555",7)+`<rect x="128" y="${yE-6}" width="44" height="12" fill="#8d6e63"/><rect x="128" y="${yU-6}" width="44" height="12" fill="#8d6e63"/>`+
+ tx(180,yE+4,"obere Einspannstelle","start",11)+tx(180,yE+18,"(Mastschelle)","start",11,"#5f6368")+tx(180,yU+4,"untere Einspannstelle","start",11);
+ // Einspannlänge
+ s+=LN(118,yE,118,yU,"#C62828",1.5)+LN(112,yE,124,yE,"#C62828",1.5)+LN(112,yU,124,yU,"#C62828",1.5)+tx(112,yE+52,"Einspannlänge","end",11,"#C62828","bold")+tx(112,yE+66,"mind. 1/6 der","end",11,"#C62828")+tx(112,yE+80,"Mastlänge","end",11,"#C62828");
+ // UKW/DVB-T Yagi-Antennen, nur nach rechts
+ const yagi=(y,n)=>LN(150,y,262,y,"#000",3)+Array.from({length:n},(_,i)=>{const x=170+i*(88/(n-1));return LN(x,y-10,x,y+10,"#000",2);}).join("");
+ s+=yagi(40,5)+tx(272,44,"Antenne 1: F1 = 39 N","start",12);
+ s+=yagi(95,6)+tx(272,99,"Antenne 2: F2 = 59 N","start",12);
+ // Parabolantenne (Seitenansicht): Spiegel, Halterarm, LNB
+ s+=`<path d="M178 132 Q 152 170 178 208" fill="#cfd8dc" stroke="#000" stroke-width="2.5"/>`+LN(150,170,168,170,"#000",3)+LN(170,200,226,176,"#000",2.5)+
+    `<rect x="222" y="166" width="22" height="14" rx="3" fill="#fff" stroke="#000" stroke-width="2" transform="rotate(-20 233 173)"/>`+
+    tx(252,165,"Antenne 3: Sat-Spiegel 90 cm","start",12)+tx(252,181,"F3 = 730 N","start",12)+tx(252,197,"(Spiegel mit LNB)","start",11,"#5f6368");
+ // Maßlinien links vom Mast
+ [[40,"l1"],[95,"l2"],[170,"l3"]].map(([y,t],i)=>{const x=30+i*26;s+=LN(x,y,x,yE,"#1565c0",1.5)+LN(x-5,y,x+5,y,"#1565c0",1.5)+LN(x-5,yE,x+5,yE,"#1565c0",1.5)+LN(x+5,y,140,y,"#1565c0",1,"3 3")+tx(x-4,(y+yE)/2,t,"end",12,"#1565c0","bold");});
+ s+=LN(25,yE,108,yE,"#1565c0",1,"3 3");
+ s+=`<rect x="10" y="${yU+24}" width="380" height="26" rx="6" fill="#e3f2fd"/>`+tx(200,yU+42,"l1 = 3,5 m · l2 = 2,5 m · l3 = 1,5 m","middle",13,"#1565c0","bold");
+ document.getElementById(z).innerHTML=`<div class="zwei"><div>${sv(420,yU+56,s)}</div><div><p>Biegemoment je Antenne: <span class="formel">M<sub>b</sub> = F<sub>W</sub> · l</span>, l = Abstand bis zur oberen Einspannstelle.</p>
  <table><tr><th>Antenne</th><th>Rechnung</th><th>M<sub>b</sub></th></tr><tr><td>1</td><td>39 N · 3,5 m</td><td>136,5 Nm</td></tr><tr><td>2</td><td>59 N · 2,5 m</td><td>147,5 Nm</td></tr><tr><td>3</td><td>730 N · 1,5 m</td><td>1095,0 Nm</td></tr><tr><th colspan="2">Summe</th><th>1379,0 Nm</th></tr></table>
  <label class="klein"><input type="checkbox" id="mvH" onchange="mvZ()"> Gebäude höher als 20 m (Faktor 1,37)</label><div id="mvTxt"></div></div></div>`;mvZ();}
 function mvZ(){const h=document.getElementById("mvH").checked,M=1379*(h?1.37:1),ok=M<=1650;
@@ -500,13 +609,25 @@ a2:()=>`<p>Auf dem Weg von der Antenne zur Dose wird das Signal schwächer: Es w
  ${TB("Pegel und Dämpfungsmaß")}`,
 a3:()=>`<p>Im <b>Pegelplan</b> verfolgst du den Pegel von der Antenne bis zur Dose. Weil alles in dB angegeben ist, gilt eine einfache Regel:</p>
  <div class="merke" style="font-size:16px"><b>Pegel an der Dose = Eingangspegel + alle Verstärkungen − alle Dämpfungen</b></div>
- <ol class="schritt"><li>Kabeldämpfung jeder Leitung berechnen: <span class="formel">a<sub>K</sub> = l · a'/100 m</span></li><li>Dämpfungen von Verteiler, Abzweiger und Dose aus dem Datenblatt nehmen.</li><li>Gerechnet wird mit der <b>höchsten Frequenz</b> und der <b>längsten Leitung</b> (ungünstigste Dose). Für den Höchstpegel zusätzlich mit der kürzesten Leitung.</li><li>Ergebnis mit dem <b>Pegelfenster</b> vergleichen: nicht zu niedrig (Bildstörungen), nicht zu hoch (Übersteuerung).</li></ol>
+ <ol class="schritt"><li>Kabeldämpfung jeder Leitung berechnen: <span class="formel">a<sub>K</sub> = l · a'/100 m</span> – z. B. 20 m Kabel mit 25 dB/100 m: a<sub>K</sub> = 20 m · 25 dB / 100 m = 5 dB. <i>Woher die Kabeldämpfung kommt und welche Werte im Datenblatt stehen, lernst du in der nächsten Station <a href="#" onclick="zeige('a4');return false">„Koaxialkabel“</a>.</i></li><li>Dämpfungen von Verteiler, Abzweiger und Dose aus dem Datenblatt nehmen.</li><li>Gerechnet wird mit der <b>höchsten Frequenz</b> und der <b>längsten Leitung</b> (ungünstigste Dose). Für den Höchstpegel zusätzlich mit der kürzesten Leitung.</li><li>Ergebnis mit dem <b>Pegelfenster</b> vergleichen: nicht zu niedrig (Bildstörungen), nicht zu hoch (Übersteuerung).</li></ol>
  <table><tr><th>Signal</th><th>Mindestpegel</th><th>Höchstpegel</th></tr><tr><td>DVB-S/S2</td><td>ca. 47 dBµV</td><td>ca. 77 dBµV</td></tr><tr><td>DVB-C (256-QAM)</td><td>ca. 54 dBµV</td><td>ca. 74 dBµV</td></tr><tr><td>DVB-T2</td><td>ca. 45 dBµV</td><td>ca. 74 dBµV</td></tr></table>
  <p class="klein">Richtwerte, vereinfacht in Anlehnung an DIN EN 60728-1 – mit dem Tabellenbuch abgleichen. In Aufgaben ist das Pegelfenster immer angegeben.</p>
  <div id="viz"></div>${TB("Pegelplan, Mindest- und Höchstpegel")}`,
 a4:()=>`<p>Antennensignale laufen über <b>Koaxialkabel</b>. Der Innenleiter führt das Signal, der Außenleiter (Folie und Geflecht) schirmt es gegen Störungen ab.</p>
  <div id="viz"></div>
  <ul><li><b>Wellenwiderstand 75 Ω</b>: Alle Bauteile der Anlage sind auf 75 Ω ausgelegt.</li><li><b>Abschlusswiderstand</b>: Offene Leitungsenden werden mit 75 Ω abgeschlossen, damit keine Energie reflektiert wird.</li><li><b>Schirmungsmaß</b> (in dB): je höher, desto besser ist das Kabel gegen Einstrahlung geschützt (z. B. von Mobilfunk) und strahlt selbst weniger ab. Für BK-Anlagen doppelt geschirmte Kabel (Klasse A).</li><li><b>Dämpfungsbelag</b> a' in dB/100 m, frequenzabhängig.</li></ul>
+ <h3>Kabeldämpfung – woher sie kommt und wie du sie berechnest</h3>
+ ${kdBild()}
+ <p>Im Datenblatt steht der <b>Dämpfungsbelag a'</b> in <b>dB/100 m</b> für mehrere Frequenzen. Daraus berechnest du die Dämpfung deiner Leitung:</p>
+ <div class="merke" style="font-size:16px"><b>a<sub>K</sub> = l · a' / 100 m</b> &nbsp; (l = Leitungslänge in m, a' = Dämpfungsbelag in dB/100 m bei der <b>höchsten</b> übertragenen Frequenz)</div>
+ <div class="zwei"><div><table><tr><th>Frequenz</th><th>a' in dB/100 m</th><th>25 m Kabel</th><th>Anwendung</th></tr>
+  <tr><td>50 MHz</td><td>4,1</td><td>1,03 dB</td><td>unteres Kabelband</td></tr>
+  <tr><td>450 MHz</td><td>12,0</td><td>3,00 dB</td><td>DVB-C/DVB-T2</td></tr>
+  <tr><td>860 MHz</td><td>17,1</td><td>4,28 dB</td><td>oberes Ende DVB-C</td></tr>
+  <tr><td>1000 MHz</td><td>18,5</td><td>4,63 dB</td><td>Sat-ZF unten / DVB-C 1 GHz</td></tr>
+  <tr><td>2150 MHz</td><td>28,4</td><td>7,10 dB</td><td>Sat-ZF oben</td></tr></table>
+  <p class="klein">Werte: Koaxialkabel Kathrein LCD 111 A+ (Innenleiter 1,13 mm Cu, Schirmungsklasse A++), Kathrein-Gesamtkatalog 2025.</p></div>
+ <div class="hinweis"><b>Beispiel:</b> Von der Sat-Schüssel zum Multischalter liegen 18 m LCD 111 A+. Höchste Frequenz 2150 MHz.<br>a<sub>K</sub> = 18 m · 28,4 dB / 100 m = <b>5,11 dB</b>.<br>Bei 1000 MHz wären es nur 18 m · 18,5 dB / 100 m = 3,33 dB – deshalb rechnest du immer mit der <b>höchsten Frequenz</b>.</div></div>
  <div class="zwei"><div class="merke"><b>Versuch 1 (gleiche Frequenz):</b> 37 m Kabel → 17,5 dB Pegeldifferenz, 98 m → 29,7 dB. <b>Je länger, desto größer die Dämpfung.</b></div><div class="merke"><b>Versuch 2 (gleiches Kabel):</b> Sat-ZF 1000 MHz → 12,6 dB, 2000 MHz → 18,2 dB. <b>Je höher die Frequenz, desto größer die Dämpfung.</b></div></div>
  ${TB("Koaxialkabel, Dämpfung")}`,
 a5:()=>`<p>An der <b>Antennensteckdose</b> schließt der Kunde Fernseher, Radio oder Receiver an. Es gibt zwei Bauformen.</p><div id="viz"></div>
@@ -519,8 +640,9 @@ a6:()=>`<p>Um ein Signal auf mehrere Leitungen aufzuteilen, nimmst du <b>Verteil
 a7:()=>`<p>Wie die Dosen mit dem Hausübergabepunkt bzw. dem Verstärker verbunden sind, nennt man <b>Netzstruktur</b>. Klicke die Strukturen an und simuliere einen Leitungsbruch.</p><div id="viz"></div>
  <div class="merke"><b>Merke:</b> Für neue Anlagen mit Sat-Empfang, Internet über Kabel und Rückkanal ist die <b>Sternstruktur</b> der Standard. Alte Reihenanlagen müssen bei der Modernisierung meist umgebaut werden.</div>`,
 a8:()=>`<p>Antennen müssen sicher befestigt sein. Der Wind drückt auf jede Antenne mit der <b>Windlast</b> F<sub>W</sub> (Datenblatt des Herstellers). Weil die Antennen weit über der Mastschelle sitzen, entsteht ein <b>Biegemoment</b>.</p><div id="viz"></div>
- <ul><li>Summe aller Biegemomente darf <b>1650 Nm</b> nicht überschreiten (sonst Statiker bzw. bauamtliche Genehmigung).</li><li>Gebäude höher als <b>20 m</b>: Windlasten mit Faktor <b>1,37</b> multiplizieren (höherer Staudruck).</li><li>Zu groß? Antennen tiefer setzen, Wandhalterung oder zweiten Mast verwenden.</li></ul>
+ <ul><li>Summe aller Biegemomente darf <b>1650 Nm</b> nicht überschreiten (sonst Statiker bzw. bauamtliche Genehmigung).</li><li>Gebäude höher als <b>20 m</b>: Windlasten mit Faktor <b>1,37</b> multiplizieren (höherer Staudruck).</li><li>Zu groß? Antennen tiefer setzen, Wandhalterung oder zweiten Mast verwenden.</li><li>Der Mast muss mit mindestens <b>1/6 seiner Länge</b> eingespannt sein (Abstand obere bis untere Einspannstelle).</li></ul>
  <h3>Erdung und Potentialausgleich</h3>
+ ${erdBild()}
  <table><tr><th>Ungefährdeter Bereich</th><th>Gefährdeter Bereich</th></tr><tr><td>Antenne mind. <b>2 m unter der Dachkante</b> und höchstens <b>1,5 m von der Hauswand</b> entfernt</td><td>alle anderen Montageorte (z. B. Mast auf dem Dach)</td></tr><tr><td>keine Erdung nötig, aber <b>Potentialausgleich mind. 4 mm² Cu</b></td><td><b>Erdung</b> mind. 16 mm² Cu, 25 mm² Al oder 50 mm² Stahl verzinkt – und zusätzlich Potentialausgleich</td></tr></table>
  <p class="klein">Grundlage: DIN EN 60728-11 (VDE 0855-1). Werte vor Prüfungsaufgaben mit dem Tabellenbuch abgleichen.</p>${TB("Antennenmast, Erdung")}`
 };
