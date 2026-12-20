@@ -531,7 +531,7 @@ const NETZ={
  reihe:{n:"Reihenstruktur (Stammleitung)",pro:["kostengünstig","kurze Leitungslänge"],contra:["Leitung defekt → alle folgenden Dosen ohne Signal","Fehlersuche/Wartung legt den ganzen Stamm lahm","ggf. Verstärker nötig, Rückkanal-/Internetfähigkeit schlecht"]},
  stern:{n:"Sternstruktur (Stichleitung)",pro:["hohe Betriebssicherheit: Fehler betrifft nur eine Dose","geringe Dämpfung, leichte Berechnung","gute Entkopplung, gut erweiterbar, multimediatauglich"],contra:["größte Leitungslänge","teurer"]},
  baum:{n:"Baumstruktur",pro:["weniger Leitung als Stern","Stämme unabhängig voneinander"],contra:["Fehler im Stamm betrifft alle Dosen dieses Stamms","Berechnung aufwendiger"]},
- etage:{n:"Etagenstruktur",pro:["jede Wohnung/Etage hat ihren eigenen Stern","gut erweiterbar"],contra:["Verteiler je Etage nötig"]}
+ etage:{n:"Etagenstruktur",pro:["jede Etage hängt an einem eigenen Abzweiger – ein Fehler betrifft nur diese Etage","gut erweiterbar"],contra:["Abzweiger je Etage nötig","innerhalb der Etage wie eine Reihe: fällt eine Dose aus, sind die folgenden ohne Signal"]}
 };
 let NZ="reihe",NB=false;
 function netzViz(z){document.getElementById(z).innerHTML=`<div style="margin-bottom:8px">${Object.keys(NETZ).map(k=>`<button class="btn klein" onclick="NZ='${k}';NB=false;nzZ()">${NETZ[k].n.split(" ")[0]}</button>`).join(" ")} <button class="btn zweit klein" onclick="NB=!NB;nzZ()">⚡ Leitungsbruch simulieren</button></div><div id="nzBild"></div><div id="nzTxt"></div>`;nzZ();}
@@ -703,7 +703,7 @@ const QUIZ = {
  a7:[
   {typ:"mc",k:"IA2",f:"In einer Reihenstruktur fällt die zweite von vier Dosen aus. Welche Dosen sind betroffen?",o:["Dose 2, 3 und 4","nur Dose 2","alle vier","keine"],r:0,e:"Alle Dosen hinter der Fehlerstelle verlieren das Signal."},
   {typ:"mc",k:"IA2",f:"Welche Struktur hat die größte Leitungslänge?",o:["Sternstruktur","Reihenstruktur","Baumstruktur","alle gleich"],r:0,e:"Jede Dose bekommt eine eigene Leitung."},
-  {typ:"zu",k:"IA1",f:"Ordne den Strukturen das passende Merkmal zu.",p:[["Reihe","kostengünstig, aber störanfällig"],["Stern","eigene Leitung zu jeder Dose"],["Baum","mehrere unabhängige Stämme"]],e:"Etagenstruktur: je Etage/Wohnung ein eigener Stern."},
+  {typ:"zu",k:"IA1",f:"Ordne den Strukturen das passende Merkmal zu.",p:[["Reihe","kostengünstig, aber störanfällig"],["Stern","eigene Leitung zu jeder Dose"],["Baum","mehrere unabhängige Stämme"]],e:"Etagenstruktur: je Etage ein Abzweiger am Stamm, von dort laufen die Dosen der Etage."},
   {typ:"mc",k:"IA2",f:"Warum wird bei einer Modernisierung mit Internet über Kabel meist auf Stern umgebaut?",o:["Geringe Dämpfung, gute Entkopplung und Rückkanaltauglichkeit","Weil es billiger ist","Weil weniger Kabel nötig ist","Weil Durchgangsdosen verboten sind"],r:0,e:"Sternstruktur ist multimediatauglich."}],
  a8:[
   {typ:"zahl",k:"IA3",f:"Drei Antennen: 50 N bei 3,0 m, 60 N bei 2,0 m, 450 N bei 1,0 m. Berechne die Summe der Biegemomente.",l:150+120+450,nk:1,einheit:"Nm",e:"150 Nm + 120 Nm + 450 Nm = 720,0 Nm"},
