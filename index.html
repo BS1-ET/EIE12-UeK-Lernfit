@@ -258,8 +258,8 @@ const THEMA_ST = {
  ant:[
  {id:"a1", icon:"📻", titel:"Frequenzbereiche und Empfangswege", text:"UKW, DAB+, DVB-T2, DVB-C, DVB-S – wer sendet wo?", init:"freqViz"},
  {id:"a2", icon:"🔢", titel:"Dämpfung, Verstärkung und Pegel", text:"Faktor, Maß in dB, absoluter Pegel in dBµV, Umrechnen", tool:["🧮 Pegel-Rechentrainer","pegelTrainer"], init:"pegelViz"},
- {id:"a3", icon:"📈", titel:"Pegelplan", text:"Pegel an der Antennensteckdose berechnen und bewerten", tool:["🧮 Pegelplan-Trainer","planTrainer"], init:"planViz"},
  {id:"a4", icon:"〰️", titel:"Koaxialkabel", text:"Aufbau, 75 Ω, Schirmungsmaß, Dämpfung je nach Länge und Frequenz", tool:["🧮 Kabeldämpfung","kabelTrainer"], init:"kabelViz"},
+ {id:"a3", icon:"📈", titel:"Pegelplan", text:"Pegel an der Antennensteckdose berechnen und bewerten", tool:["🧮 Pegelplan-Trainer","planTrainer"], init:"planViz"},
  {id:"a5", icon:"🔌", titel:"Antennensteckdosen", text:"Einzel- und Durchgangsdose, Anschluss- und Durchgangsdämpfung, Entkopplung", init:"doseViz"},
  {id:"a6", icon:"🔀", titel:"Verteiler und Abzweiger", text:"Durchgangs-, Abzweig- und Verteildämpfung, Abschlusswiderstand", init:"vaViz"},
  {id:"a7", icon:"🕸️", titel:"Netzstrukturen", text:"Reihe, Stern, Baum, Etage – Vor- und Nachteile", init:"netzViz"},
@@ -609,7 +609,7 @@ a2:()=>`<p>Auf dem Weg von der Antenne zur Dose wird das Signal schwächer: Es w
  ${TB("Pegel und Dämpfungsmaß")}`,
 a3:()=>`<p>Im <b>Pegelplan</b> verfolgst du den Pegel von der Antenne bis zur Dose. Weil alles in dB angegeben ist, gilt eine einfache Regel:</p>
  <div class="merke" style="font-size:16px"><b>Pegel an der Dose = Eingangspegel + alle Verstärkungen − alle Dämpfungen</b></div>
- <ol class="schritt"><li>Kabeldämpfung jeder Leitung berechnen: <span class="formel">a<sub>K</sub> = l · a'/100 m</span> – z. B. 20 m Kabel mit 25 dB/100 m: a<sub>K</sub> = 20 m · 25 dB / 100 m = 5 dB. <i>Woher die Kabeldämpfung kommt und welche Werte im Datenblatt stehen, lernst du in der nächsten Station <a href="#" onclick="zeige('a4');return false">„Koaxialkabel“</a>.</i></li><li>Dämpfungen von Verteiler, Abzweiger und Dose aus dem Datenblatt nehmen.</li><li>Gerechnet wird mit der <b>höchsten Frequenz</b> und der <b>längsten Leitung</b> (ungünstigste Dose). Für den Höchstpegel zusätzlich mit der kürzesten Leitung.</li><li>Ergebnis mit dem <b>Pegelfenster</b> vergleichen: nicht zu niedrig (Bildstörungen), nicht zu hoch (Übersteuerung).</li></ol>
+ <ol class="schritt"><li>Kabeldämpfung jeder Leitung berechnen: <span class="formel">a<sub>K</sub> = l · a'/100 m</span> – z. B. 20 m Kabel mit 25 dB/100 m: a<sub>K</sub> = 20 m · 25 dB / 100 m = 5 dB. <i>Woher die Kabeldämpfung kommt und welche Werte im Datenblatt stehen, hast du in der Station <a href="#" onclick="zeige('a4');return false">„Koaxialkabel“</a> gelernt.</i></li><li>Dämpfungen von Verteiler, Abzweiger und Dose aus dem Datenblatt nehmen.</li><li>Gerechnet wird mit der <b>höchsten Frequenz</b> und der <b>längsten Leitung</b> (ungünstigste Dose). Für den Höchstpegel zusätzlich mit der kürzesten Leitung.</li><li>Ergebnis mit dem <b>Pegelfenster</b> vergleichen: nicht zu niedrig (Bildstörungen), nicht zu hoch (Übersteuerung).</li></ol>
  <table><tr><th>Signal</th><th>Mindestpegel</th><th>Höchstpegel</th></tr><tr><td>DVB-S/S2</td><td>ca. 47 dBµV</td><td>ca. 77 dBµV</td></tr><tr><td>DVB-C (256-QAM)</td><td>ca. 54 dBµV</td><td>ca. 74 dBµV</td></tr><tr><td>DVB-T2</td><td>ca. 45 dBµV</td><td>ca. 74 dBµV</td></tr></table>
  <p class="klein">Richtwerte, vereinfacht in Anlehnung an DIN EN 60728-1 – mit dem Tabellenbuch abgleichen. In Aufgaben ist das Pegelfenster immer angegeben.</p>
  <div id="viz"></div>${TB("Pegelplan, Mindest- und Höchstpegel")}`,
