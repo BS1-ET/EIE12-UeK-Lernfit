@@ -875,17 +875,21 @@ document.addEventListener("keydown",e=>{if(e.key!=="Enter")return; if(e.target.i
 const GM_CFG = { url:"https://ofcxwfleflwrfcuqscdg.supabase.co", key:"sb_publishable_MU5yatFMkOrxqi5P4X8YJQ_RCU8BCpr", klasse:"eie12" };
 
 const GM = {
- TAGESZIEL:20,          // Volt pro Tag = 1 Lerntag
- WOCHENZIEL:3,          // Lerntage pro Woche für die Uptime
- TAGESLIMIT:150,        // mehr Volt pro Tag gibt es nicht (Abzeichen ausgenommen)
- KARTEN_LIMIT:15,       // höchstens 15 V pro Tag aus Karteikarten
+ TAGESZIEL:60,          // Volt pro Tag = 1 Lerntag (bis 20.12.2026: 20 V)
+ WOCHENZIEL:4,          // Lerntage pro Woche für die Uptime (bis KW 51/2026: 3)
+ TAGESLIMIT:300,        // mehr Volt pro Tag gibt es nicht (Abzeichen ausgenommen)
+ KARTEN_LIMIT:30,       // höchstens 30 V pro Tag aus Karteikarten
  QUIZ_RICHTIG:2, QUIZ_BESTANDEN:10, QUIZ_100:5, TEST_ERST:50, TEST_WIEDER:10,
  KARTE:1, TRAINER:3, ABZEICHEN:15, IMPULS:5, IMPULSE_PRO_WOCHE:3
 };
 /* Ferienwochen (ISO-Kalenderwoche): zählen nicht und reißen die Uptime nicht ab.
    Weihnachtsferien 2026/27 – bitte mit dem Ferienkalender abgleichen und ergänzen. */
 const GM_FERIEN=["2026-W45","2026-W52","2026-W53","2027-W01","2027-W06","2027-W12","2027-W13","2027-W20","2027-W21","2027-W31"]; /* unterrichtsfreie Wochen laut Blockplan 2026/27 */
-const RAENGE=[["Funke",0,"✨"],["Leiter",150,"〰️"],["Schaltkreis",400,"🔌"],["Spannungsprofi",800,"⚡"],["Hochvolt",1400,"🔆"],["Netzmeister",2200,"🏭"],["Legende",3200,"👑"]];
+const RAENGE=[["Funke",0,"✨"],["Leiter",500,"〰️"],["Schaltkreis",1200,"🔌"],["Spannungsprofi",2500,"⚡"],["Hochvolt",4000,"🔆"],["Netzmeister",6000,"🏭"],["Legende",9000,"👑"]];
+/* Altwerte bis 20.12.2026: Lerntag ab 20 V, Uptime ab 3 Lerntagen/Woche – ältere Tage und Wochen werden weiter so gewertet */
+const GM_ALT={BIS_TAG:"2026-12-21",TAGESZIEL:20,BIS_WOCHE:"2026-W52",WOCHENZIEL:3};
+const gmZielTag=t=>t<GM_ALT.BIS_TAG?GM_ALT.TAGESZIEL:GM.TAGESZIEL;
+const gmZielWoche=w=>w<GM_ALT.BIS_WOCHE?GM_ALT.WOCHENZIEL:GM.WOCHENZIEL;
 const ABZEICHEN={
  funke:["✨","Erster Funke","dein erster Lerntag"],
  dauer2:["🔥","Dauerstrom","2 Wochen Uptime"],
@@ -925,7 +929,7 @@ function gmMonat(montag){const do_=new Date(montag);do_.setDate(do_.getDate()+3)
 const gmNeuesPseudo=()=>`${wahl(VORNE)}-${wahl(HINTEN)} ${zufall(10,99)}`;
 
 /* ---------- Auswertung ---------- */
-function gmLerntage(){return Object.keys(gm.tage).filter(t=>gm.tage[t]>=GM.TAGESZIEL).sort();}
+function gmLerntage(){return Object.keys(gm.tage).filter(t=>gm.tage[t]>=gmZielTag(t)).sort();}
 function gmWochen(){const W={};gmLerntage().forEach(t=>{const w=gmWoche(gmDatum(t));W[w]=(W[w]||0)+1;});
  Object.entries(gm.wserver||{}).forEach(([w,n])=>{W[w]=Math.max(W[w]||0,n);});return W;}
 function gmUptime(){
@@ -936,9 +940,9 @@ function gmUptime(){
  const verlauf=[]; let up=0; const joker={};
  if(erst){ for(let d=new Date(erst);d<=mon;d.setDate(d.getDate()+7)){
   const w=gmWoche(d),n=W[w]||0,monat=gmMonat(d),erste=d.getTime()===erst.getTime();
-  if(w===akt){ if(n>=GM.WOCHENZIEL){up++;verlauf.push([w,n,"ok"]);} else verlauf.push([w,n,GM_FERIEN.includes(w)?"Ferien":"läuft"]); }
-  else if(GM_FERIEN.includes(w)&&n<GM.WOCHENZIEL){verlauf.push([w,n,"Ferien"]);}
-  else if(n>=GM.WOCHENZIEL){up++;verlauf.push([w,n,"ok"]);}
+  if(w===akt){ if(n>=gmZielWoche(w)){up++;verlauf.push([w,n,"ok"]);} else verlauf.push([w,n,GM_FERIEN.includes(w)?"Ferien":"läuft"]); }
+  else if(GM_FERIEN.includes(w)&&n<gmZielWoche(w)){verlauf.push([w,n,"Ferien"]);}
+  else if(n>=gmZielWoche(w)){up++;verlauf.push([w,n,"ok"]);}
   else if(erste){verlauf.push([w,n,"Start"]);}
   else if(!joker[monat]){joker[monat]=w;up++;verlauf.push([w,n,"Joker"]);}
   else {up=0;verlauf.push([w,n,"aus"]);} } }
@@ -1106,7 +1110,7 @@ function seiteArena(ziel){
  `:`<div class="karte"><p>Der Gaming-Modus ist aus. Du lernst ganz normal weiter, es werden keine Volt und Lerntage gezählt, und du erscheinst nicht in Rangliste und Klassen-Akku.</p><p><button class="btn" onclick="gmSchalten(true)">🎮 Gaming-Modus einschalten</button></p></div>`}
  <div class="karte"><h3>So funktioniert's</h3><ul class="regeln">
   <li><b>⚡ Volt</b> gibt es für echtes Lernen: richtige Quizantwort +${GM.QUIZ_RICHTIG} V · Quiz bestanden +${GM.QUIZ_BESTANDEN} V · 100 % +${GM.QUIZ_100} V · Trainer-Aufgabe richtig +${GM.TRAINER} V · Karteikarte ein Fach weiter +${GM.KARTE} V (max. ${GM.KARTEN_LIMIT} V/Tag) · Abschlusstest +${GM.TEST_ERST} V · Abzeichen +${GM.ABZEICHEN} V. Höchstens ${GM.TAGESLIMIT} V pro Tag.</li>
-  <li><b>✅ Lerntag:</b> Ab <b>${GM.TAGESZIEL} V an einem Tag</b> zählt der Tag. Das schaffst du in 5–10 Minuten – danach darfst du aufhören.</li>
+  <li><b>✅ Lerntag:</b> Ab <b>${GM.TAGESZIEL} V an einem Tag</b> zählt der Tag. Dafür brauchst du etwa 20–30 Minuten konzentriertes Lernen – danach darfst du aufhören.</li>
   <li><b>🔥 Uptime:</b> Wochen in Folge mit mindestens <b>${GM.WOCHENZIEL} Lerntagen</b> (Mo–So) – im Block <b>und</b> in der Zeit im Betrieb. Einmal pro Monat rettet dich ein <b>🃏 Joker</b>. In den Ferien pausiert die Uptime.</li>
   <li><b>🔋 Klassen-Akku:</b> Alle Lerntage der Klasse in dieser Woche. Voll ist er, wenn jede und jeder mit Gaming-Modus ${GM.WOCHENZIEL} Lerntage hat. Wer den Gaming-Modus ausschaltet, zählt nicht mit.</li>
   <li><b>⚡ Impuls:</b> Schick bis zu ${GM.IMPULSE_PRO_WOCHE} Mitschülern pro Woche einen Impuls. Erreicht er oder sie innerhalb von 3 Tagen ein Tagesziel, bekommt ihr beide +${GM.IMPULS} V.</li>
@@ -1201,7 +1205,7 @@ function gmWillkommen(){
   <h2>🎮 Willkommen in Lernfit!</h2>
   <p>Dein Pseudonym: <b style="font-size:20px">${gm.pseudo}</b></p>
   <p class="klein">Niemand in der Klasse sieht, wer sich hinter dem Pseudonym verbirgt. Gib nirgends deinen echten Namen ein.</p>
-  <ul class="regeln"><li>⚡ Sammle <b>Volt</b> für echtes Lernen.</li><li>✅ <b>${GM.TAGESZIEL} V</b> an einem Tag = ein Lerntag (5–10 Minuten).</li><li>🔥 <b>${GM.WOCHENZIEL} Lerntage pro Woche</b> halten deine Uptime – auch in der Zeit im Betrieb.</li><li>🔋 Lade mit deiner Klasse den <b>Klassen-Akku</b>.</li></ul>
+  <ul class="regeln"><li>⚡ Sammle <b>Volt</b> für echtes Lernen.</li><li>✅ <b>${GM.TAGESZIEL} V</b> an einem Tag = ein Lerntag (etwa 20–30 Minuten).</li><li>🔥 <b>${GM.WOCHENZIEL} Lerntage pro Woche</b> halten deine Uptime – auch in der Zeit im Betrieb.</li><li>🔋 Lade mit deiner Klasse den <b>Klassen-Akku</b>.</li></ul>
   <p><button class="btn" onclick="this.closest('.modal').remove()">Los geht's ⚡</button> <button class="btn zweit" onclick="this.closest('.modal').remove();gm.an=false;gmSichern();gmSyncJetzt();gmLeiste()">Ohne Gaming lernen</button></p>
   <p class="klein">Du kannst den Gaming-Modus jederzeit in der Arena an- oder ausschalten.</p>
   <p class="klein">📌 Tipp: Öffne die Seite nach dem Scannen in <b>Chrome oder Safari</b> und leg ein Lesezeichen an. Im Fenster der Scanner-App bleibt die Anmeldung nicht immer gespeichert. Scannst du die Karte erneut, bekommst du wieder denselben Namen und deine Volt.</p></div>`;
