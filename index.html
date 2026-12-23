@@ -1742,7 +1742,16 @@ function gmWillkommen(){
  document.body.appendChild(d);
 }
 
+/* Freigaben der Schaltseite: Server > zuletzt geladener Stand > Vorgabe im Code */
+let FREIGABE={}; try{FREIGABE=JSON.parse(localStorage.getItem("bs1-frei-eie12"))||{}}catch(e){}
+function freigabeLaden(danach){fetch("https://ofcxwfleflwrfcuqscdg.supabase.co/rest/v1/rpc/bs1_frei_lesen",{method:"POST",headers:{apikey:"sb_publishable_MU5yatFMkOrxqi5P4X8YJQ_RCU8BCpr","Content-Type":"application/json"},body:JSON.stringify({p_klasse:"eie12"})})
+ .then(r=>{if(!r.ok)throw 0;return r.json()}).then(m=>{FREIGABE=m;try{localStorage.setItem("bs1-frei-eie12",JSON.stringify(m))}catch(e){} danach();}).catch(()=>{});}
+THEMEN.forEach(t=>{t.vorgabe=!!t.aktiv;});
+function freigabeAnwenden(){THEMEN.forEach(t=>{const v=FREIGABE["EIE12-UeK-Lernfit:"+t.id];t.aktiv=!!THEMA_ST[t.id]&&(typeof v==="boolean"?v:t.vorgabe);});}
+freigabeAnwenden();
 zeige("start");
+freigabeLaden(()=>{const vor=THEMEN.map(t=>t.aktiv).join();freigabeAnwenden();
+ if(vor!==THEMEN.map(t=>t.aktiv).join()&&document.querySelector("#nav button.aktiv")?.getAttribute("onclick")==="zeige('start')")zeige("start");});
 gmStart();
 </script>
 </body>
