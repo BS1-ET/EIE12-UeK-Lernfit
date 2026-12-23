@@ -247,7 +247,7 @@ const lg=x=>Math.log10(x);
 const THEMEN = [
  {id:"ant", nr:1, icon:"📡", titel:"Grundlagen der Antennentechnik", text:"Frequenzen, Pegel und Dämpfung, Pegelplan, Koaxialkabel, Antennensteckdosen, Verteiler und Abzweiger, Netzstrukturen, Mast und Erdung", aktiv:true},
  {id:"sat", nr:2, icon:"🛰️", titel:"Satellitenempfang DVB-S/S2", text:"LNB, Sat-ZF, Schaltsignale, Multischalter, Einkabel, Messen mit MER und BER"},
- {id:"bk", nr:3, icon:"🏢", titel:"Kabelanschluss DVB-C und Verstärkertechnik", text:"Übergabepunkt, Hausverstärker, Rückkanal, Pegelfenster"},
+ {id:"bk", nr:3, icon:"🏢", titel:"Kabelanschluss DVB-C und Verstärkertechnik", text:"Hausnetz im Stern, Verstärker einstellen, Rückweg, Fehler finden"},
  {id:"t2", nr:4, icon:"📶", titel:"DVB-T2 HD und DAB+", text:"Terrestrischer Empfang, Antennenauswahl, Planungsaufgabe"},
  {id:"plan", nr:5, icon:"📐", titel:"Empfangsanlagen planen und einmessen", text:"10 Planungsschritte, Messempfänger, MER und BER"},
  {id:"ip", nr:6, icon:"🌐", titel:"SAT>IP und IP-TV", text:"Sat-Signale im Heimnetz verteilen"},
@@ -272,15 +272,27 @@ const THEMA_ST = {
  {id:"s3", icon:"🕸️", titel:"LNB-Typen, Multischalter, Einkabel", text:"Quad oder Quattro, 5/8 oder 9/8, Stern oder Einkabel", init:"msViz"},
  {id:"s4", icon:"📏", titel:"Ausrichten, messen, Fehler finden", text:"Azimut, Elevation, Pegel, MER, BER, Fehlerbilder", init:"merViz"},
  {id:"stest", icon:"🏁", titel:"Abschlusstest Satellitenempfang", text:"12 gemischte Fragen – bestanden ab 80 %", test:true}
+ ],
+ bk:[
+ {id:"b1", icon:"🕸️", titel:"Hausnetz und Bauteile", text:"HÜP, Verteiler, Dosen, Abschluss, Baum- und Sternnetz", init:"sternViz"},
+ {id:"b2", icon:"🎚️", titel:"Pegelplan und Verstärker", text:"Verstärkung, Dämpfung und Entzerrung einstellen", tool:["🧮 Verstärker-Trainer","bkTrainer"], init:"verstViz"},
+ {id:"b3", icon:"🔁", titel:"Rückweg", text:"Vorweg und Rückweg, Pegel am HÜP, Störungen", init:"rueckViz"},
+ {id:"b4", icon:"🔎", titel:"Fehler systematisch finden", text:"Eingrenzen, Messbilder deuten, Prüfen ohne Signal", init:"bildViz"},
+ {id:"btest", icon:"🏁", titel:"Abschlusstest Kabelanschluss", text:"12 gemischte Fragen – bestanden ab 80 %", test:true}
  ]
 };
 const STATIONEN=[].concat(...Object.entries(THEMA_ST).map(([t,a])=>a.map(x=>Object.assign(x,{thema:t}))));
-const TEST_ANZ={ant:{n:14,anz:{a1:1,a2:2,a3:2,a4:2,a5:2,a6:2,a7:1,a8:2}},sat:{n:12,anz:{s1:2,s2:4,s3:3,s4:3}}};
+const TEST_ANZ={ant:{n:14,anz:{a1:1,a2:2,a3:2,a4:2,a5:2,a6:2,a7:1,a8:2}},sat:{n:12,anz:{s1:2,s2:4,s3:3,s4:3}},bk:{n:12,anz:{b1:3,b2:4,b3:2,b4:3}}};
 const LEIT={
+ bk:`Gehört zu LS 2 bis 4 „Wohnhaus Lindenweg 8“: gutes Hausnetz, genug Signal an jeder Dose, Fehler finden. Hier übst du die Grundlagen mit anderen Zahlen.`,
  sat:`Gehört zu LS 2 bis 4 „Fernsehen für Familie Wagner“: Vom Satelliten ins Kabel, Anlage aufbauen, Signal messen. Hier übst du die Grundlagen mit anderen Zahlen.`,
  ant:`Du arbeitest bei der <i>Elektro Waldstein GmbH</i> in Bayreuth (fiktiv). Die Wohnbau Roter Main eG lässt in einem Mehrfamilienhaus die alte Antennenanlage erneuern. Deine Meisterin Frau Kernbach nimmt dich zur Bestandsaufnahme mit: Auf dem Dach stehen ein Mast mit UKW- und DVB-T-Antenne und eine Sat-Schüssel, im Keller hängt ein Verstärker, in den Wohnungen gibt es alte Durchgangsdosen in Reihe. Mehrere Mieter klagen über schlechten Empfang. Frau Kernbach will, dass du <b>die Bauteile benennen</b>, <b>Pegel berechnen und bewerten</b> und <b>erklären kannst, warum eine Sternstruktur besser wäre</b>. Erst nach dem bestandenen Abschlusstest planst du mit ihr die neue Anlage.`
 };
-const ZIELE_T = {sat:[
+const ZIELE_T = {bk:[
+ ["IA1","nennen die Bauteile im Hausnetz sowie die Frequenzbereiche von Vorweg und Rückweg."],
+ ["IA2","erklären Baum- und Sternnetz, Dämpfung, Entzerrung, Übersteuerung und Rückweg."],
+ ["IA3","berechnen Pegel an der Dose und am HÜP, nötige Verstärkung und Schräglage."],
+ ["IB2","wählen Bauteile und Verstärkereinstellung aus und grenzen Fehler ein."]],sat:[
  ["IA1","nennen Ku-Band, Bandgrenze, Oszillatorfrequenzen und Sat-ZF-Bereich."],
  ["IA2","erklären die Aufgabe des LNB, die vier Sat-ZF-Ebenen und den Unterschied zwischen Pegel und MER."],
  ["IA3","berechnen Sat-ZF und Sendefrequenz und ordnen Spannung und 22-kHz-Signal zu."],
@@ -642,7 +654,88 @@ function satZufall(){
 }
 function satTrainer(z){starteTrainer(z,"sat",SAT_SKRIPT,satZufall);}
 
+/* ---------- Thema 3: Kabelanschluss DVB-C ---------- */
+const bkBtn=(an,fn,t)=>`<button class="btn ${an?'':'zweit'}" onclick="${fn}">${t}</button>`;
+let SN={stern:true,def:2};
+function sternViz(z){
+ const st=SN.stern,d=SN.def,weg=i=>d>0&&(st?i===d:i>=d);
+ let s=BOX(20,90,70,44,"HÜP")+BOX(125,90,90,44,"Verstärker")+LN(90,112,125,112);
+ if(st)s+=BOX(250,8,70,186,"Verteiler")+LN(215,112,250,112);else s+=LN(215,112,300,112)+LN(300,112,300,18)+LN(300,18,420,18);
+ for(let i=1;i<=4;i++){const y=8+(i-1)*52,c=weg(i)?"#C62828":"#2e7d32";
+  s+=st?LN(320,y+15,420,y+15,c,2.5):(i>1?LN(500,y-22,500,y,c,2.5):"");
+  s+=BOX(420,y,160,30,"",weg(i)?"#ffebee":"#e8f5e9",c)+tx(500,y+20,"Wohnung "+i+(weg(i)?" ✗ gestört":" ✓"),"middle",12);}
+ const n=[1,2,3,4].filter(weg).length;
+ document.getElementById(z).innerHTML=`<div class="merke"><b>Ausprobieren:</b> ${bkBtn(st,`SN.stern=true;sternViz('${z}')`,"Sternnetz")} ${bkBtn(!st,`SN.stern=false;sternViz('${z}')`,"Baumnetz")}<br>Unterbrechung vor Wohnung ${[1,2,3,4].map(i=>bkBtn(d===i,`SN.def=${i};sternViz('${z}')`,i)).join(" ")}${sv(600,206,s,620)}<b>${n} von 4 Wohnungen</b> ohne Signal.</div>`;
+}
+let VS={d:4,e:0};
+const VS_E={0:[0,0],4:[2.5,.5],8:[5,1]};
+function verstWerte(d,e){const [a,b]=VS_E[e];return{p1:75-22+32-d-a,p2:71-27+32-d-b,aus:75+32-d-a};}
+function verstViz(z){
+ document.getElementById(z).innerHTML=`<div class="merke"><b>Ausprobieren:</b> Stell den Verstärker so ein, dass beide Kanäle passen und wenig Schräglage bleibt.<br>Dämpfung <input type="range" min="0" max="20" step="1" value="${VS.d}" style="width:100%;max-width:360px" aria-label="Dämpfung in dB" oninput="VS.d=+this.value;verstBild()"> <b id="vsd"></b><br>Entzerrung <span id="vse"></span><div id="vsb"></div></div>`;
+ verstBild();
+}
+function verstBild(){
+ const w=verstWerte(VS.d,VS.e),y=p=>200-(p-40)*3.6,ok=p=>p>=54&&p<=74;
+ $("#vsd").textContent=VS.d+" dB";$("#vse").innerHTML=[0,4,8].map(e=>bkBtn(VS.e===e,`VS.e=${e};verstBild()`,e+" dB")).join(" ");
+ let s=`<rect x="60" y="${y(74)}" width="330" height="${y(54)-y(74)}" fill="#e8f5e9"/>`+LN(60,y(74),390,y(74),"#2e7d32",1.5,"5 4")+LN(60,y(54),390,y(54),"#2e7d32",1.5,"5 4")+tx(54,y(74)+4,"74","end",12)+tx(54,y(54)+4,"54","end",12)+tx(8,14,"dBµV","start",11)+LN(60,200,390,200);
+ [[w.p1,130,"330 MHz"],[w.p2,270,"834 MHz"]].forEach(([p,x,t])=>{const c=ok(p)?"#1565c0":"#C62828";s+=`<rect x="${x}" y="${y(p)}" width="60" height="${200-y(p)}" fill="${c}"/>`+tx(x+30,y(p)+18,fx(p,1),"middle",13,"#fff","bold")+tx(x+30,217,t,"middle",12);});
+ const ue=w.aus>98,sl=w.p1-w.p2;
+ $("#vsb").innerHTML=sv(400,225,s,420)+`<p>Schräglage: <b>${fx(sl,1)} dB</b> · Verstärkerausgang bei 330 MHz: <b>${fx(w.aus,1)} dBµV</b> (höchstens 98)</p><p><b>${ue?"✗ Verstärker übersteuert: Pegel hoch, aber MER schlecht. Dämpfung erhöhen.":!ok(w.p1)||!ok(w.p2)?"✗ Mindestens ein Pegel liegt nicht zwischen 54 und 74 dBµV.":sl>6?"◐ Pegel zulässig, aber große Schräglage. Probiere die Entzerrung.":"✓ Gut eingestellt."}</b></p>`;
+}
+let RW=true;
+function rueckViz(z){
+ const K=["Router","Dose","Verteiler","Verstärker","HÜP"];let s=MK;
+ K.forEach((t,i)=>{const x=8+i*120;s+=BOX(x,50,92,44,t);if(i<4)s+=RW?PF(x+92,72,x+120,72):`<line x1="${x+120}" y1="72" x2="${x+94}" y2="72" stroke="#1565c0" stroke-width="2.5" marker-end="url(#pfb)"/>`;});
+ const V=["105","− 9","− 11","+ 22 − 4","= 103"];
+ if(RW)V.forEach((t,i)=>s+=tx(54+i*120,118,t,"middle",14,"#C62828","bold"));
+ s+=tx(300,30,RW?"Rückweg: 5–65 MHz, von der Wohnung zum Netz":"Vorweg: 85–1 006 MHz, vom Netz zur Wohnung","middle",14,RW?"#C62828":"#1565c0","bold");
+ document.getElementById(z).innerHTML=`<div class="merke">${bkBtn(RW,`RW=true;rueckViz('${z}')`,"Rückweg")} ${bkBtn(!RW,`RW=false;rueckViz('${z}')`,"Vorweg")}${sv(600,130,s,640)}${RW?"Beispiel in dB und dBµV, Leitungen vernachlässigt: 105 − 9 − 11 + 22 − 4 = <b>103 dBµV</b> am HÜP":"Im Vorweg kommen Fernsehen, Radio und der Download."}</div>`;
+}
+let FB=0;
+const FBILD=[["Alles in Ordnung",[0,0,0,0,0,0,0,0],"Alle Kanäle liegen auf dem Sollwert."],["Muster A",[-9,-9,-9,-9,-9,-9,-9,-9],"Überall gleich viel zu wenig: Dämpfung am Verstärker zu groß oder Verstärker ohne Spannung."],["Muster B",[9,8,7,6,4,3,2,1],"Niedrige Kanäle zu hoch, hohe fast normal: Die Entzerrung fehlt."],["Muster C",[2,-8,3,-6,1,-9,2,-7],"Pegel springt von Kanal zu Kanal: Reflexion, z. B. fehlender Abschlusswiderstand oder beschädigter Stecker."]];
+function bildViz(z){
+ const [n,a,t]=FBILD[FB];let s=LN(40,170,430,170)+LN(40,90,430,90,"#2e7d32",2,"6 4")+tx(434,94,"Soll","start",12,"#2e7d32","bold");
+ a.forEach((d,i)=>{const h=80+d*5;s+=`<rect x="${52+i*47}" y="${170-h}" width="30" height="${h}" fill="${Math.abs(d)>3?"#C62828":"#1565c0"}"/>`;});
+ s+=tx(40,188,"330 MHz","start",12)+tx(430,188,"834 MHz","end",12);
+ document.getElementById(z).innerHTML=`<div class="merke"><b>Messbilder:</b> Überlege erst selbst, dann klappe die Deutung auf.<br>${FBILD.map((x,i)=>bkBtn(i===FB,`FB=${i};bildViz('${z}')`,x[0])).join(" ")}${sv(480,195,s,500)}<details><summary>Deutung</summary>${t}</details></div>`;
+}
+const BK_H1=["Beginne beim HÜP. Verstärkung kommt dazu, alles andere wird abgezogen.","Pegel Dose = HÜP + Verstärkung − Leitungen − Verteiler − Dose"];
+const BK_SKRIPT=[{f:"HÜP 69 dBµV, wirksame Verstärkung 17 dB, Leitungen zusammen 5 dB, Verteiler 7 dB, Dose 9 dB. Welcher Pegel liegt an der Dose?",l:65,nk:1,einheit:"dBµV",hilfen:BK_H1,weg:"69 + 17 − 5 − 7 − 9 = 65,0 dBµV"}];
+function bkZufall(){
+ const h=zufall(66,76),k=zufall(1.5,6.5,.5),v=zufall(6,13),d=zufall(7,12),art=Math.floor(Math.random()*4);
+ if(art===0){const g=65-(h-k-v-d)+zufall(-4,4),l=h+g-k-v-d;return{f:`HÜP ${h} dBµV, wirksame Verstärkung ${fx(g,1)} dB, Leitungen zusammen ${fx(k,1)} dB, Verteiler ${v} dB, Dose ${d} dB. Welcher Pegel liegt an der Dose?`,l,nk:1,einheit:"dBµV",hilfen:BK_H1,weg:`${h} + ${fx(g,1)} − ${fx(k,1)} − ${v} − ${d} = ${fx(l,1)} dBµV`};}
+ if(art===1){const p=zufall(41,53),g=zufall(28,38),l=g-(65-p);return{f:`Ohne Verstärker kommen ${p} dBµV an der Dose an, Ziel sind 65 dBµV. Der Verstärker hat ${g} dB Grundverstärkung. Welche Dämpfung stellst du ein?`,l,nk:0,einheit:"dB",hilfen:["Wie viele dB fehlen bis 65 dBµV?","Dämpfung = Grundverstärkung − nötige Verstärkung"],weg:`Nötig: 65 − ${p} = ${65-p} dB; Dämpfung: ${g} − ${65-p} = ${l} dB`};}
+ if(art===2){const m=zufall(14,46),a=zufall(11,20),l=m*a/100;return{f:`Eine Leitung ist ${m} m lang, das Kabel dämpft mit ${a} dB je 100 m. Wie groß ist die Dämpfung?`,l,nk:2,einheit:"dB",hilfen:["Der Tabellenwert gilt für 100 m.","a = Länge · Tabellenwert : 100"],weg:`${m} · ${a} : 100 = ${fx(l,2)} dB`};}
+ const p=zufall(100,108),g=zufall(16,24),r=zufall(2,8),l=p-d-k-v+g-r;return{f:`Rückweg: Router ${p} dBµV, Dose ${d} dB, Leitungen ${fx(k,1)} dB, Verteiler ${v} dB, Verstärkung ${g} dB, eingestellte Dämpfung ${r} dB. Welcher Pegel kommt am HÜP an?`,l,nk:1,einheit:"dBµV",hilfen:["Im Rückweg beginnst du beim Router.","Pegel HÜP = Router − Dose − Leitungen − Verteiler + Verstärkung − Dämpfung"],weg:`${p} − ${d} − ${fx(k,1)} − ${v} + ${g} − ${r} = ${fx(l,1)} dBµV`};
+}
+function bkTrainer(z){starteTrainer(z,"bk",BK_SKRIPT,bkZufall);}
+
 const INFO = {
+b1:()=>`<p>Am <b>HÜP</b> (Hausübergabepunkt) endet das Netz des Kabelbetreibers. Nur er darf ihn öffnen. Dahinter beginnt das Hausnetz.</p>
+ <div id="viz"></div>
+ <table><tr><th>Bauteil</th><th>Aufgabe</th></tr><tr><td><b>Verstärker mit Rückweg</b></td><td>hebt den Vorweg an, lässt den Rückweg durch</td></tr><tr><td><b>Verteiler</b></td><td>teilt das Signal auf, alle Ausgänge dämpfen gleich</td></tr><tr><td><b>Multimediadose</b></td><td>Anschlüsse für Radio, TV und Data (Kabelrouter)</td></tr><tr><td><b>Durchgangsdose</b></td><td>Eingang und Ausgang, gibt das Signal weiter</td></tr><tr><td><b>Enddose, Einzeldose</b></td><td>nur ein Eingang</td></tr><tr><td><b>Abschlusswiderstand 75 Ω</b></td><td>verhindert Reflexionen an offenen Ausgängen</td></tr></table>
+ <div class="merke"><b>Sternnetz:</b> mehr Kabel, dafür stört ein Fehler nur eine Wohnung und jede Leitung lässt sich einzeln abklemmen.</div>
+ <p><b>Potentialausgleich:</b> HÜP, Kabelschirme, Verstärker und Verteiler kommen mit mindestens <b>4 mm² Cu</b> an die Potentialausgleichsschiene.</p>
+ ${TB("Breitbandkabelanschluss, Hausnetz")}`,
+b2:()=>`<div class="merke" style="font-size:16px"><b>Pegel Dose = HÜP + Verstärkung − Leitungen − Verteiler − Dose</b></div>
+ <p>Bei 256-QAM sind an der Dose <b>54 bis 74 dBµV</b> zulässig, gut ist ein Ziel um <b>65 dBµV</b>. Gerechnet wird für den niedrigsten und den höchsten Kanal.</p>
+ <p><b>Beispiel:</b> HÜP 68 dBµV, Verstärkung 18 dB, Leitungen 3,5 dB, Verteiler 8 dB, Dose 11 dB → 68 + 18 − 3,5 − 8 − 11 = <b>63,5 dBµV</b></p>
+ <div id="viz"></div>
+ <table><tr><th>Einsteller</th><th>Wirkung</th></tr><tr><td><b>Dämpfung</b></td><td>senkt alle Frequenzen gleich stark</td></tr><tr><td><b>Entzerrung</b></td><td>senkt niedrige Frequenzen stärker als hohe</td></tr></table>
+ <p><b>Schräglage</b> = Pegelunterschied zwischen niedrigem und hohem Kanal. Sie entsteht, weil das Kabel hohe Frequenzen stärker dämpft.</p>
+ <div class="achtung"><b>Übersteuert:</b> Ist der Ausgangspegel zu hoch, erzeugt der Verstärker selbst Störungen. Der Pegel ist hoch, die MER schlecht.</div>
+ ${TB("Pegelplan, Hausanschlussverstärker")}`,
+b3:()=>`<table><tr><th></th><th>Frequenz (übliche Aufteilung)</th><th>Richtung</th></tr><tr><td><b>Vorweg</b></td><td>85–1 006 MHz</td><td>Netz → Wohnung</td></tr><tr><td><b>Rückweg</b></td><td>5–65 MHz</td><td>Wohnung → Netz</td></tr></table>
+ <p class="klein">Neue Netze nutzen für den Rückweg teilweise mehr, z. B. bis 204 MHz.</p>
+ <div id="viz"></div>
+ <ul><li>Fernsehen braucht nur den Vorweg, Internet braucht <b>beide</b> Richtungen.</li><li>Der Router regelt seinen Sendepegel in Grenzen selbst nach. Den Zielwert am HÜP gibt der Netzbetreiber vor.</li><li>Im Rückweg laufen die Signale <b>und Störungen aller Wohnungen</b> zusammen. Deshalb ist gute Schirmung wichtig.</li></ul>
+ ${TB("Rückkanal, Kabelmodem")}`,
+b4:()=>`<ol><li><b>Fragen:</b> Wer ist betroffen? Was wurde geändert?</li><li><b>Eingrenzen:</b> ganzes Haus, eine Wohnung oder ein Raum?</li><li><b>Messen</b> und mit dem Pegelplan vergleichen</li><li><b>Eine</b> Sache ändern, neu messen</li><li><b>Nachweisen</b> und notieren</li></ol>
+ <div id="viz"></div>
+ <table><tr><th>Fehlerbild</th><th>Denkrichtung</th></tr><tr><td>nur eine Leitung ohne Signal</td><td>Unterbrechung, Kurzschluss im Stecker, falscher Dosentyp</td></tr><tr><td>Pegel hoch, MER schlecht</td><td>Verstärker übersteuert</td></tr><tr><td>TV gut, Internet überall weg</td><td>Rückweg am Verstärker</td></tr></table>
+ <p><b>Ohne Signal prüfbar:</b> Stecker und Dosentyp ansehen, Leitung messen (Innenleiter gegen Schirm: kein Durchgang), Abschluss messen (rund 75 Ω), Einstellungen ablesen.</p>
+ <div class="achtung"><b>Sicherheit:</b> Verstärker vom Netz trennen, bevor du umsteckst oder mit dem Multimeter misst. Den HÜP nicht öffnen.</div>
+ ${TB("Fehlersuche in Verteilanlagen")}`,
 s1:()=>`<p>TV-Satelliten stehen rund <b>36 000 km</b> über dem Äquator, von uns aus immer an derselben Stelle (geostationär). Ihr Signal zur Erde, der <b>Downlink</b>, liegt im <b>Ku-Band</b> von 10,70 bis 12,75 GHz.</p>
  <div id="viz"></div>
  <ul><li><b>Polarisation:</b> Jede Frequenz wird doppelt genutzt, einmal horizontal (H) und einmal vertikal (V).</li><li><b>LNB</b> (Low Noise Block Converter): verstärkt rauscharm und setzt auf die <b>Sat-ZF</b> von 950 bis 2150 MHz um.</li><li><b>Warum umsetzen?</b> Bei 10 bis 12 GHz wäre die Dämpfung im Koaxialkabel viel zu groß.</li></ul>
@@ -728,6 +821,10 @@ a8:()=>`<p>Antennen müssen sicher befestigt sein. Der Wind drückt auf jede Ant
 
 /* ---------- Karteikarten ---------- */
 const KARTEN = {
+ b1:[["Was ist der <b>HÜP</b>?","Hausübergabepunkt: Hier endet das Netz des Kabelbetreibers."],["Größter Vorteil des <b>Sternnetzes</b>?","Ein Fehler stört nur eine Wohnung."],["Nachteil des Sternnetzes?","mehr Kabel"],["Was kommt an freie Verteilerausgänge?","Abschlusswiderstand <b>75 Ω</b>"],["Mindestquerschnitt für den Potentialausgleich?","<b>4 mm² Cu</b>"],["Woran erkennst du eine <b>Enddose</b>?","Sie hat nur einen Kabelanschluss, den Eingang."]],
+ b2:[["Zulässiger Pegel an der Dose bei 256-QAM?","<b>54–74 dBµV</b>"],["Was macht der Einsteller <b>Dämpfung</b>?","Er senkt alle Frequenzen gleich stark."],["Was macht die <b>Entzerrung</b>?","Sie senkt niedrige Frequenzen stärker als hohe."],["Was ist die <b>Schräglage</b>?","Pegelunterschied zwischen niedrigem und hohem Kanal"],["Kennzeichen eines übersteuerten Verstärkers?","Pegel hoch, MER schlecht"],["Wie berechnest du die einzustellende Dämpfung?","Grundverstärkung − nötige Verstärkung"]],
+ b3:[["Übliche Frequenzen im <b>Rückweg</b>?","<b>5–65 MHz</b>"],["Übliche Frequenzen im <b>Vorweg</b>?","<b>85–1 006 MHz</b>"],["Wer sendet im Rückweg?","der Kabelrouter in der Wohnung"],["Welche Richtung braucht Fernsehen?","nur den Vorweg"],["Warum ist Schirmung im Rückweg so wichtig?","Die Störungen aller Wohnungen laufen zusammen."]],
+ b4:[["Erste Frage bei einer Störung?","Wer ist betroffen, und was wurde geändert?"],["Pegel springt von Kanal zu Kanal. Ursache?","Reflexion, z. B. fehlender Abschluss"],["Überall gleich viel zu wenig Pegel. Ursache?","Dämpfung zu groß oder Verstärker ohne Spannung"],["0 Ω zwischen Innenleiter und Schirm bei offener Leitung?","Kurzschluss, oft im F-Stecker"],["Warum nur eine Sache auf einmal ändern?","Nur so weißt du, was die Ursache war."],["Was tust du vor dem Umstecken?","Verstärker vom Netz trennen"]],
  s1:[["In welchem Frequenzbereich senden TV-Satelliten zur Erde?","<b>10,70–12,75 GHz</b> (Ku-Band)"],["Was heißt <b>LNB</b>?","Low Noise Block Converter: rauscharm verstärken und auf die Sat-ZF umsetzen"],["In welchem Bereich liegt die <b>Sat-ZF</b>?","<b>950–2150 MHz</b>"],["Warum setzt der LNB das Signal um?","Bei 10–12 GHz ist die Dämpfung im Koaxialkabel viel zu groß."],["Was bedeutet <b>geostationär</b>?","Der Satellit steht von der Erde aus immer an derselben Stelle, rund 36 000 km über dem Äquator."],["Wozu nutzt man zwei Polarisationen?","Jede Frequenz kann doppelt genutzt werden: horizontal und vertikal."]],
  s2:[["Oszillatorfrequenz im <b>Low-Band</b>?","<b>9 750 MHz</b>"],["Oszillatorfrequenz im <b>High-Band</b>?","<b>10 600 MHz</b>"],["Wo liegt die Grenze zwischen Low- und High-Band?","bei <b>11 700 MHz</b>"],["Welche Spannung wählt <b>vertikal</b>, welche <b>horizontal</b>?","vertikal <b>14 V</b>, horizontal <b>18 V</b>"],["Was bewirkt das <b>22-kHz-Signal</b>?","Es schaltet auf das <b>High-Band</b> um."],["Wozu braucht man <b>DiSEqC</b>?","Um zwischen mehreren Satelliten umzuschalten (Position A/B)."]],
  s3:[["Welcher LNB gehört zum <b>Multischalter</b>?","der <b>Quattro</b>-LNB mit vier festen Ebenen"],["Was kann ein <b>Quad</b>-LNB?","vier Receiver direkt versorgen, jeder Ausgang schaltet selbst um"],["Was bedeutet <b>9/8</b> beim Multischalter?","9 Eingänge (8 Sat-ZF-Ebenen + terrestrisch), 8 Teilnehmer"],["Wie viele Kabel führen von einem Quattro-LNB weg?","<b>4</b>, eines je Ebene"],["Was ist ein <b>Userband</b>?","die eigene Frequenz eines Receivers im Einkabelsystem"],["Was kommt an freie Ausgänge des Multischalters?","Abschlusswiderstände 75 Ω mit DC-Block (Herstellerangaben beachten)"]],
@@ -744,6 +841,31 @@ const KARTEN = {
 
 /* ---------- Quiz ---------- */
 const QUIZ = {
+ b1:[
+  {typ:"zu",k:"IA1",f:"Ordne die Bauteile zu.",p:[["HÜP","Ende des Betreibernetzes"],["Verteiler","teilt auf mehrere Leitungen auf"],["Durchgangsdose","gibt das Signal zur nächsten Dose weiter"],["Abschlusswiderstand","verhindert Reflexionen"]],e:"Alle Bauteile im Hausnetz haben 75 Ω."},
+  {typ:"mc",k:"IA2",f:"Baumnetz mit sieben Dosen in Reihe. Zwischen der dritten und der vierten ist das Kabel unterbrochen. Welche Dosen haben kein Signal?",o:["die vierte bis siebte","nur die vierte","die erste bis dritte","alle sieben"],r:0,e:"Im Baumnetz fallen alle Dosen hinter der Unterbrechung aus."},
+  {typ:"zahl",k:"IB2",f:"Ein Verteiler 10-fach versorgt sieben Büros. Wie viele Abschlusswiderstände brauchst du?",l:3,nk:0,einheit:"Stück",e:"10 − 7 = 3 freie Ausgänge"},
+  {typ:"zahl",k:"IA3",f:"Drei Leitungen sind 21 m, 26 m und 33 m lang. Wie viel Kabel bestellst du mit 10 % Reserve?",l:88,nk:0,einheit:"m",e:"(21 + 26 + 33) · 1,1 = 80 · 1,1 = 88 m"},
+  {typ:"mc",k:"IB2",f:"Am Ende einer Dosenreihe sitzt eine Durchgangsdose. Was fehlt?",o:["ein Abschlusswiderstand 75 Ω am Ausgang","ein zweiter HÜP","ein Netzteil in der Dose","ein Multischalter"],r:0,e:"Ohne Abschluss läuft das Signal zurück (Reflexion). Alternative: eine Enddose einbauen."}],
+ b2:[
+  {typ:"zahl",k:"IA3",f:"HÜP 67 dBµV, Verstärkung 21 dB, Leitungen 6,5 dB, Verteiler 10 dB, Dose 9 dB. Pegel an der Dose?",l:62.5,nk:1,einheit:"dBµV",e:"67 + 21 − 6,5 − 10 − 9 = 62,5 dBµV"},
+  {typ:"zahl",k:"IB2",f:"Ohne Verstärker kommen 43 dBµV an, Ziel sind 65 dBµV. Grundverstärkung 36 dB. Welche Dämpfung stellst du ein?",l:14,nk:0,einheit:"dB",e:"Nötig: 65 − 43 = 22 dB; Dämpfung: 36 − 22 = 14 dB"},
+  {typ:"zahl",k:"IA3",f:"330 MHz: 69,8 dBµV, 834 MHz: 61,2 dBµV. Wie groß ist die Schräglage?",l:8.6,nk:1,einheit:"dB",e:"69,8 − 61,2 = 8,6 dB"},
+  {typ:"mc",k:"IB2",f:"Beide Kanäle sind zulässig, aber der niedrige ist 9 dB stärker als der hohe. Was änderst du?",o:["die Entzerrung erhöhen","die Dämpfung auf 0 dB stellen","den Rückweg abschalten","den HÜP öffnen"],r:0,e:"Die Entzerrung senkt den niedrigen Kanal stärker ab."},
+  {typ:"mc",k:"IA2",f:"An allen Dosen 81 dBµV und MER 24 dB. Was hilft?",o:["Dämpfung am Verstärker erhöhen","einen zweiten Verstärker einbauen","Dämpfung verringern","längere Fernsehkabel kaufen"],r:0,e:"Der Verstärker ist übersteuert. Weniger Ausgangspegel macht das Signal wieder sauber."},
+  {typ:"mc",k:"IA2",f:"Warum rechnest du mit dem niedrigsten und dem höchsten Kanal?",o:["Das Kabel dämpft beide verschieden stark.","Dazwischen gibt es keine Sender.","Der HÜP kennt nur zwei Kanäle.","Damit die Rechnung länger wird."],r:0,e:"Liegen beide Ränder im zulässigen Bereich, passt es dazwischen in der Regel auch."}],
+ b3:[
+  {typ:"zu",k:"IA1",f:"Ordne zu.",p:[["Rückweg","5–65 MHz"],["Vorweg","85–1 006 MHz"],["Sat-ZF (zum Vergleich)","950–2150 MHz"]],e:"Übliche Aufteilung. Neue Netze nutzen für den Rückweg teilweise mehr."},
+  {typ:"zahl",k:"IA3",f:"Router 107 dBµV, Dose 10 dB, Leitungen 1,5 dB, Verteiler 11 dB, Verstärkung 23 dB, Dämpfung 7 dB. Pegel am HÜP?",l:100.5,nk:1,einheit:"dBµV",e:"107 − 10 − 1,5 − 11 + 23 − 7 = 100,5 dBµV"},
+  {typ:"zahl",k:"IB2",f:"Am HÜP kommen im Rückweg 108 dBµV an, vorgegeben sind 101 dBµV. Um wie viel dB erhöhst du die Dämpfung im Rückweg?",l:7,nk:0,einheit:"dB",e:"108 − 101 = 7 dB"},
+  {typ:"mc",k:"IA2",f:"Welcher Dienst funktioniert ohne Rückweg weiter?",o:["Fernsehen","Videokonferenz","Internet-Telefonie","E-Mails senden"],r:0,e:"Fernsehen wird nur vom Netz zur Wohnung übertragen."},
+  {typ:"mc",k:"IA2",f:"Ein Mieter nutzt ein billiges, schlecht geschirmtes Kabel. Warum betrifft das auch andere?",o:["Störungen aus seiner Wohnung laufen im Rückweg mit allen Signalen zusammen.","Sein Kabel verbraucht mehr Strom.","Die Nachbarn bekommen sein Fernsehbild.","Der Vorweg wird dadurch schneller."],r:0,e:"Der Rückweg sammelt Signale und Störungen aus dem ganzen Haus."}],
+ b4:[
+  {typ:"mc",k:"IB2",f:"Sternnetz: Nur in Büro 5 fehlt das Signal, überall sonst passt der Pegel. Wo suchst du zuerst?",o:["an der Leitung zu Büro 5 mit Steckern und Dose","am HÜP","an der Dämpfung des Verstärkers","beim Netzbetreiber"],r:0,e:"HÜP und Verstärker versorgen alle. Der Fehler liegt hinter dem Verteiler."},
+  {typ:"mc",k:"IB2",f:"Alle Dosen zeigen bei 330 MHz 7 dB zu viel, bei 834 MHz 1 dB zu viel. Was ist wahrscheinlich?",o:["Die Entzerrung steht auf 0 dB.","Ein Abschlusswiderstand fehlt.","Der Rückweg ist gesperrt.","Ein F-Stecker hat Kurzschluss."],r:0,e:"Unten viel, oben wenig zu hoch: Das passt zur fehlenden Entzerrung."},
+  {typ:"zu",k:"IA2",f:"Ordne die Messbilder zu.",p:[["überall gleich viel zu wenig","Dämpfung zu groß"],["Pegel springt je Kanal","Reflexion"],["Pegel hoch, MER schlecht","Verstärker übersteuert"],["TV gut, Internet überall weg","Rückweg gestört"]],e:"Erst das Muster erkennen, dann die Ursache prüfen."},
+  {typ:"mc",k:"IB2",f:"Welche Messung zeigt einen Kurzschluss im F-Stecker?",o:["Innenleiter gegen Schirm, Leitung an beiden Enden abgezogen","MER am HÜP","Spannung an der Steckdose","Innenleiter von Anfang bis Ende"],r:0,e:"Bei 0 Ω berührt meist ein Schirmdraht den Innenleiter."},
+  {typ:"zahl",k:"IA3",f:"Soll laut Pegelplan 64,5 dBµV, gemessen 53,0 dBµV. Wie viel dB fehlen?",l:11.5,nk:1,einheit:"dB",e:"64,5 − 53,0 = 11,5 dB"}],
  s1:[
   {typ:"zu",k:"IA1",f:"Ordne die Frequenzbereiche zu.",p:[["Downlink Low-Band","10,70–11,70 GHz"],["Downlink High-Band","11,70–12,75 GHz"],["Sat-ZF im Kabel","950–2150 MHz"]],e:"Der LNB setzt das Ku-Band auf die Sat-ZF um."},
   {typ:"mc",k:"IA2",f:"Welches Bauteil im LNB setzt die Frequenz um?",o:["der Mischer mit dem Oszillator","der Bandpass","die Polarisationsweiche","die F-Buchse"],r:0,e:"Der Mischer bildet aus Signal und Oszillatorfrequenz die Sat-ZF."},
