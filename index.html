@@ -250,8 +250,8 @@ const THEMEN = [
  {id:"sat", nr:2, icon:"🛰️", titel:"Satellitenempfang DVB-S/S2", text:"LNB, Sat-ZF, Schaltsignale, Multischalter, Einkabel, Messen mit MER und BER"},
  {id:"bk", nr:3, icon:"🏢", titel:"Kabelanschluss DVB-C und Verstärkertechnik", text:"Hausnetz im Stern, Verstärker einstellen, Rückweg, Fehler finden"},
  {id:"t2", nr:4, icon:"📶", titel:"DVB-T2 HD und DAB+", text:"Kanäle und Blöcke, Wellenlänge, Polarisation, Antenne ausrichten, messen und beraten"},
- {id:"plan", nr:5, icon:"📐", titel:"Empfangsanlagen planen und einmessen", text:"10 Planungsschritte, Messempfänger, MER und BER"},
- {id:"ip", nr:6, icon:"🌐", titel:"SAT>IP und IP-TV", text:"Sat-Signale im Heimnetz verteilen"},
+ {id:"plan", nr:5, icon:"📐", titel:"Empfangsanlagen verteilen und einmessen", text:"Einkabelsystem, Dosen in Reihe, Abschluss, SAT>IP, Messwerte beurteilen, Fehler eingrenzen"},
+ {id:"ip", nr:6, icon:"🌐", titel:"IP-TV und Heimnetz", text:"Fernsehen über das Internet, Netzwerk planen"},
  {id:"tk", nr:7, icon:"☎️", titel:"IP-Telefonanlage", text:"VoIP, Endgeräte, Planung im Büro"},
  {id:"wdh", nr:8, icon:"🎯", titel:"Prüfungsfit ÜuK", text:"Gemischte Aufgaben im Stil der Gesellenprüfung"}
 ];
@@ -285,17 +285,31 @@ const THEMA_ST = {
  {id:"d1", icon:"📶", titel:"Kanäle, Wellenlänge, Polarisation", text:"UHF und VHF, Kanalmitte, Antennenlänge, waagrecht oder senkrecht", tool:["🧮 Antennen-Trainer","terrTrainer"], init:"wellenViz"},
  {id:"d2", icon:"🧭", titel:"Ausrichten, messen, beraten", text:"Richtwirkung, Pegel und MER, Fehlerbilder, Zukunft von DVB-T2", init:"drehViz"},
  {id:"dtest", icon:"🏁", titel:"Abschlusstest DVB-T2 und DAB+", text:"10 gemischte Fragen – bestanden ab 80 %", test:true}
+ ],
+ plan:[
+ {id:"e1", icon:"🧵", titel:"Einkabelsystem planen", text:"Userbänder verteilen, Dosen in Reihe, Pegel berechnen", tool:["🧮 Reihen-Trainer","reiheTrainer"], init:"ubViz"},
+ {id:"e2", icon:"🔀", titel:"Verteiler, Abzweiger, Abschluss", text:"Signal aufteilen, Reflexionen vermeiden, DC-Block", init:"refViz"},
+ {id:"e3", icon:"📊", titel:"Messwerte beurteilen", text:"Pegel und MER zusammen lesen, Reserve berechnen", init:"urteilViz"},
+ {id:"e4", icon:"🌐", titel:"SAT>IP im Heimnetz", text:"Server, Tuner, Datenrate, Adressen", init:"netzlastViz"},
+ {id:"e5", icon:"🔧", titel:"Montieren, erden, Fehler finden", text:"F-Stecker, Potentialausgleich, Fehlerbereich halbieren", init:"sucheViz"},
+ {id:"etest", icon:"🏁", titel:"Abschlusstest Empfangsanlagen", text:"14 gemischte Fragen – bestanden ab 80 %", test:true}
  ]
 };
 const STATIONEN=[].concat(...Object.entries(THEMA_ST).map(([t,a])=>a.map(x=>Object.assign(x,{thema:t}))));
-const TEST_ANZ={ant:{n:14,anz:{a1:1,a2:2,a3:2,a4:2,a5:2,a6:2,a7:1,a8:2}},sat:{n:12,anz:{s1:2,s2:4,s3:3,s4:3}},bk:{n:12,anz:{b1:3,b2:4,b3:2,b4:3}},t2:{n:10,anz:{d1:5,d2:5}}};
+const TEST_ANZ={ant:{n:14,anz:{a1:1,a2:2,a3:2,a4:2,a5:2,a6:2,a7:1,a8:2}},sat:{n:12,anz:{s1:2,s2:4,s3:3,s4:3}},bk:{n:12,anz:{b1:3,b2:4,b3:2,b4:3}},t2:{n:10,anz:{d1:5,d2:5}},plan:{n:14,anz:{e1:3,e2:3,e3:3,e4:2,e5:3}}};
 const LEIT={
+ plan:`Gehört zum Antennen-Lernzirkel „Pension Lerchenhof“ (Stationen S1 bis S10): Einkabel, DVB-T2 verteilen, SAT&gt;IP, Fehlersuche, Montage. Hier übst du die Grundlagen mit anderen Zahlen.`,
  t2:`Gehört zu LS 1 und 2 „Kein Bild bei Familie Ziegler“: Ursache finden, Antenne einmessen, ehrlich beraten. Hier übst du die Grundlagen mit anderen Zahlen.`,
  bk:`Gehört zu LS 2 bis 4 „Wohnhaus Lindenweg 8“: gutes Hausnetz, genug Signal an jeder Dose, Fehler finden. Hier übst du die Grundlagen mit anderen Zahlen.`,
  sat:`Gehört zu LS 2 bis 4 „Fernsehen für Familie Wagner“: Vom Satelliten ins Kabel, Anlage aufbauen, Signal messen. Hier übst du die Grundlagen mit anderen Zahlen.`,
  ant:`Du arbeitest bei der <i>Elektro Waldstein GmbH</i> in Bayreuth (fiktiv). Die Wohnbau Roter Main eG lässt in einem Mehrfamilienhaus die alte Antennenanlage erneuern. Deine Meisterin Frau Kernbach nimmt dich zur Bestandsaufnahme mit: Auf dem Dach stehen ein Mast mit UKW- und DVB-T-Antenne und eine Sat-Schüssel, im Keller hängt ein Verstärker, in den Wohnungen gibt es alte Durchgangsdosen in Reihe. Mehrere Mieter klagen über schlechten Empfang. Frau Kernbach will, dass du <b>die Bauteile benennen</b>, <b>Pegel berechnen und bewerten</b> und <b>erklären kannst, warum eine Sternstruktur besser wäre</b>. Erst nach dem bestandenen Abschlusstest planst du mit ihr die neue Anlage.`
 };
-const ZIELE_T = {t2:[
+const ZIELE_T = {plan:[
+ ["IA1","nennen Richtwerte, Mindestquerschnitte und Grenzen von Unicable und JESS."],
+ ["IA2","erklären Userband, Abzweiger, Reflexion, DC-Block und SAT&gt;IP."],
+ ["IA3","berechnen Pegel in Dosenreihen, Reserven und Datenraten."],
+ ["IB2","wählen Userbänder, Dosen und Verteilsystem passend zum Haus aus."],
+ ["IB3","beurteilen Messwerte und grenzen Fehler systematisch ein."]],t2:[
  ["IA1","nennen Frequenzbereich, Kanal- oder Blockbreite und Polarisation von DVB-T2 und DAB+."],
  ["IA2","erklären Richtwirkung, Polarisation, Schutzintervall und Gleichwellennetz."],
  ["IA3","berechnen Kanalmitte, Wellenlänge, Dipollänge, Vor-Rück-Verhältnis und Pegel."],
@@ -771,7 +785,89 @@ function terrZufall(){
 }
 function terrTrainer(z){starteTrainer(z,"terr",TERR_SKRIPT,terrZufall);}
 
+/* ---------- Thema 5: Empfangsanlagen verteilen und einmessen ---------- */
+const plBtn=(an,fn,t)=>`<button class="btn ${an?'':'zweit'}" onclick="${fn}">${t}</button>`;
+/* Einkabel: vier Räume, vier Userbänder; Dämpfungswerte gerundet zwischen den Katalogwerten */
+const UBF=[[974,18.3],[1178,20.0],[1382,21.8],[1586,23.6]],UBL=[7,15,26,38];let UBZ=[0,1,2,3];
+function ubTausch(i,z){UBZ[i]=(UBZ[i]+1)%4;ubViz(z);}
+function ubViz(z){
+ const p=UBZ.map((u,i)=>80-UBL[i]*UBF[u][1]/100),dop=UBZ.map((u,i)=>UBZ.filter(x=>x===u).length>1),sp=Math.max(...p)-Math.min(...p),ideal=UBZ.join()==="3,2,1,0";
+ let s=LN(20,30,580,30);
+ UBL.forEach((l,i)=>{const x=80+i*145,c=dop[i]?"#C62828":"#1565c0";s+=LN(x,30,x,60)+BOX(x-52,60,104,66,"",dop[i]?"#ffebee":"#e3f2fd",c)+tx(x,79,"Raum "+(i+1)+" · "+l+" m","middle",12,"#000","bold")+tx(x,97,"UB"+(UBZ[i]+1)+" · "+UBF[UBZ[i]][0]+" MHz","middle",12,c,"bold")+tx(x,115,dop[i]?"gestört":fx(p[i],1)+" dBµV","middle",12);});
+ document.getElementById(z).innerHTML=`<div class="merke"><b>Ausprobieren:</b> Gib jedem Raum ein eigenes Userband. Ziel: möglichst gleiche Pegel. Am Anfang liegen 80 dBµV an.${sv(600,135,s,640)}${UBL.map((l,i)=>`<button class="btn zweit" onclick="ubTausch(${i},'${z}')">Raum ${i+1}: Userband wechseln</button>`).join(" ")}<p><b>${dop.some(x=>x)?"✗ Ein Userband ist doppelt vergeben. Diese Räume stören sich.":ideal?"✓ Beste Lösung: Die längste Leitung hat die niedrigste Frequenz. Unterschied nur "+fx(sp,1)+" dB.":"◐ Läuft, aber es geht besser. Unterschied "+fx(sp,1)+" dB. Wer braucht die niedrigste Frequenz?"}</b></p></div>`;
+}
+const RT_H=["Rechne zuerst die Kabeldämpfung aus. Durchgangsdämpfung zählt nur für Dosen, die davor liegen.","Pegel = Umsetzer − Kabel − Durchgang der Dosen davor − Anschlussdämpfung"];
+const RT_SKRIPT=[{f:"Umsetzer 87 dBµV. Bis zur 2. Dose sind es zusammen 16 m Kabel (20 dB je 100 m). Die 1. Dose dämpft im Durchgang 1,5 dB, die 2. Dose hat 12 dB Anschlussdämpfung. Welcher Pegel liegt an der 2. Dose?",l:70.3,nk:1,einheit:"dBµV",hilfen:RT_H,weg:"Kabel: 16 · 20 : 100 = 3,2 dB; 87 − 3,2 − 1,5 − 12 = 70,3 dBµV"}];
+function reiheZufall(){
+ const u=zufall(83,92),m=zufall(1,6)*5,a=20,k=m*a/100,n=zufall(0,3),d=1.5,an=[17,14,12,10][n],l=u-k-n*d-an,art=Math.floor(Math.random()*3);
+ if(art===2){const t=zufall(7,24),b=[4,6,8][zufall(0,2)],g=Math.ceil(t/b);return{f:`Ein Haus hat ${t} Fernseher. Ein Umsetzer bietet ${b} Userbänder. Wie viele Umsetzer brauchst du mindestens?`,l:g,nk:0,einheit:"Stück",hilfen:["Jeder Fernseher braucht ein eigenes Userband.","Teile und runde auf."],weg:`${t} : ${b} = ${fx(t/b,2)}, aufgerundet ${g}`};}
+ return{f:`Umsetzer ${u} dBµV. Bis zur ${n+1}. Dose sind es ${m} m Kabel (${a} dB je 100 m). ${n?`Davor ${n===1?"liegt 1 Dose":"liegen "+n+" Dosen"} mit je 1,5 dB Durchgangsdämpfung. `:""}Die Dose hat ${an} dB Anschlussdämpfung. Welcher Pegel liegt an?`,l,nk:1,einheit:"dBµV",hilfen:RT_H,weg:`Kabel: ${m} · ${a} : 100 = ${fx(k,1)} dB; ${u} − ${fx(k,1)}${n?` − ${n} · 1,5`:""} − ${an} = ${fx(l,1)} dBµV`};
+}
+function reiheTrainer(z){starteTrainer(z,"reihe",RT_SKRIPT,reiheZufall);}
+let RFX=true;
+function refViz(z){
+ let a="",b="";for(let x=0;x<=360;x+=4){const w=RFX?0:14*Math.sin(x/17);b+=(x?"L":"M")+(130+x)+" "+(150-w);}
+ const s=MK+BOX(10,30,90,40,"Verteiler")+LN(100,50,170,50)+DOSE(195,50)+LN(217,50,290,50)+DOSE(315,50)+LN(337,50,410,50)+DOSE(435,50)+LN(457,50,490,50)+(RFX?`<rect x="490" y="41" width="34" height="18" fill="#fff" stroke="#000" stroke-width="2"/>`+tx(530,55,"75 Ω","start",13):tx(498,55,"offen","start",13,"#C62828","bold")+`<path d="M485 78 H350" stroke="#C62828" stroke-width="2.5" marker-end="url(#pfr)"/>`+tx(418,94,"Reflexion","middle",12,"#C62828"))
+  +LN(130,190,500,190)+LN(130,118,130,190)+tx(124,130,"Pegel","end",12)+tx(500,205,"Frequenz","end",12)+`<path d="${b}" fill="none" stroke="${RFX?"#1565c0":"#C62828"}" stroke-width="3"/>`;
+ document.getElementById(z).innerHTML=`<div class="merke">${plBtn(RFX,`RFX=true;refViz('${z}')`,"mit Abschluss")} ${plBtn(!RFX,`RFX=false;refViz('${z}')`,"ohne Abschluss")}${sv(600,210,s,620)}${RFX?"Der Pegel ist über alle Kanäle gleichmäßig.":"Hin- und rücklaufendes Signal überlagern sich. Manche Kanäle werden schwächer, andere stärker."} <span class="klein">Vereinfacht und übertrieben gezeichnet.</span></div>`;
+}
+let UR={p:62,m:17};
+function urteilViz(z){
+ document.getElementById(z).innerHTML=`<div class="merke"><b>Ausprobieren:</b> DVB-S2 mit 8PSK an der Dose<br>Pegel <input type="range" min="38" max="86" step="1" value="${UR.p}" style="width:100%;max-width:360px" aria-label="Pegel in dBµV" oninput="UR.p=+this.value;urteilBild()"> <b id="urp"></b><br>MER <input type="range" min="6" max="20" step="0.5" value="${UR.m}" style="width:100%;max-width:360px" aria-label="MER in dB" oninput="UR.m=+this.value;urteilBild()"> <b id="urm"></b><div id="urb"></div></div>`;urteilBild();
+}
+function urteilBild(){
+ const {p,m}=UR,X=v=>60+(v-38)*9,Y=v=>190-(v-6)*12,pk=p<47?"klein":p>77?"gross":"ok",mk=m>=14;
+ $("#urp").textContent=p+" dBµV";$("#urm").textContent=fx(m,1)+" dB";
+ const s=`<rect x="60" y="22" width="432" height="168" fill="#ffebee"/><rect x="${X(47)}" y="22" width="${X(77)-X(47)}" height="${Y(14)-22}" fill="#c8e6c9"/>`+LN(60,190,492,190)+LN(60,22,60,190)+tx(X(47),206,"47","middle",12)+tx(X(77),206,"77","middle",12)+tx(54,Y(14)+4,"14","end",12)+tx(492,206,"dBµV","end",12)+tx(54,30,"MER","end",12)+`<circle cx="${X(p)}" cy="${Y(m)}" r="8" fill="#1565c0" stroke="#fff" stroke-width="2"/>`;
+ $("#urb").innerHTML=sv(520,212,s,540)+`<p><b>${pk==="ok"&&mk?"✓ In Ordnung. Reserve über dem Richtwert: "+fx(m-14,1)+" dB.":pk==="ok"?"✗ Stark, aber nicht sauber: Antenne, Stecker, Kabel oder Dose prüfen. Ein Verstärker hilft nicht.":pk==="klein"&&mk?"◐ Sauber, aber zu schwach: unnötige Dämpfung suchen.":pk==="gross"&&mk?"◐ Zu stark: Der Empfänger kann übersteuern, Dämpfungsglied einsetzen.":"✗ Beides passt nicht. Beginne vorne an der Anlage mit dem Messen."}</b></p>`;
+}
+let NL={g:3,t:4,n:100};
+function netzlastViz(z){
+ document.getElementById(z).innerHTML=`<div class="merke"><b>Ausprobieren:</b> Jedes Gerät sieht einen anderen Sender auf einem anderen Transponder.<br>Geräte <input type="range" min="1" max="12" value="${NL.g}" style="width:100%;max-width:320px" aria-label="Anzahl der Geräte" oninput="NL.g=+this.value;netzlastBild()"> <b id="nlg"></b><br><span id="nlb"></span><div id="nlx"></div></div>`;netzlastBild();
+}
+function netzlastBild(){
+ const {g,t,n}=NL,r=g*15,q=Math.min(1,r/n);$("#nlg").textContent=g;
+ $("#nlb").innerHTML="Tuner: "+[4,8].map(x=>plBtn(t===x,`NL.t=${x};netzlastBild()`,x)).join(" ")+" Netzwerk: "+[100,1000].map(x=>plBtn(n===x,`NL.n=${x};netzlastBild()`,(x===1000?"1 000":x)+" Mbit/s")).join(" ");
+ const s=`<rect x="10" y="22" width="480" height="26" fill="#eceff1" stroke="#777"/><rect x="10" y="22" width="${480*q}" height="26" fill="${r>n*.95?"#C62828":"#1565c0"}"/>`+tx(10,15,"Datenrate: "+r+" von "+n+" Mbit/s","start",13)+Array.from({length:t},(_,i)=>`<rect x="${10+i*60}" y="66" width="50" height="26" fill="${i<g?"#2e7d32":"#fff"}" stroke="#2e7d32"/>`).join("")+tx(10,108,"belegte Tuner: "+Math.min(g,t)+" von "+t,"start",13);
+ $("#nlx").innerHTML=sv(500,115,s,520)+`<p><b>${g>t?"✗ "+(g-t)+(g-t===1?" Gerät bekommt":" Geräte bekommen")+" kein Bild, es fehlen Tuner.":r>n*.95?"✗ Das Netzwerk ist überlastet, die Bilder stocken.":"✓ Alle Geräte laufen."}</b></p>`;
+}
+const SU=["LNB","Kabel A","Multischalter","Kabel B","Dose","Receiver"];let SF=3,SM=[];
+function suchNeu(z){SF=Math.floor(Math.random()*5);SM=[];sucheViz(z);}
+function suchMess(i,z){if(!SM.includes(i))SM.push(i);sucheViz(z);}
+function sucheViz(z){
+ let lo=0,hi=4;SM.forEach(i=>{if(i<SF)lo=Math.max(lo,i+1);else hi=Math.min(hi,i);});const fertig=lo===hi;
+ let s=MK;SU.forEach((t,i)=>{const x=4+i*100,im=i>=lo&&i<=hi&&i<5;s+=BOX(x,40,84,40,"",fertig&&i===lo?"#ffcdd2":im?"#fff8e1":"#f5f5f5",fertig&&i===lo?"#C62828":"#777")+tx(x+42,65,t,"middle",12)+(i<5?PF(x+84,60,x+100,60):"");if(i<5&&SM.includes(i))s+=tx(x+92,30,i<SF?"✓ gut":"✗ schlecht","middle",11,i<SF?"#2e7d32":"#C62828","bold");});
+ document.getElementById(z).innerHTML=`<div class="merke"><b>Fehler suchen:</b> Ein Teil ist defekt, der Receiver ist in Ordnung. Miss hinter einem Bauteil. Schaffst du es mit höchstens drei Messungen?${sv(600,95,s,640)}${SU.slice(0,5).map((t,i)=>`<button class="btn zweit" onclick="suchMess(${i},'${z}')" ${fertig||SM.includes(i)?"disabled":""}>hinter ${t}</button>`).join(" ")}<p><b>${fertig?"Gefunden: "+SU[lo]+" mit "+SM.length+(SM.length===1?" Messung.":" Messungen.")+(SM.length<=3?" ✓":" Tipp: Beginne in der Mitte."):"Gelb: Hier kann der Fehler noch sitzen."}</b></p><button class="btn" onclick="suchNeu('${z}')">Neuer Fehler</button></div>`;
+}
+
 const INFO = {
+e1:()=>`<p>In einem <b>Einkabelsystem</b> teilen sich mehrere Receiver eine Leitung. Jeder bekommt ein eigenes <b>Userband (UB)</b>, eine feste Frequenz. Der Umsetzer legt den gewünschten Transponder auf dieses Userband.</p>
+ <div id="viz"></div>
+ <table><tr><th>Norm</th><th>Name</th><th>Receiver je Leitung</th><th>Satelliten</th></tr><tr><td>EN 50494</td><td>Unicable</td><td>bis 8</td><td>bis 2</td></tr><tr><td>EN 50607</td><td>Unicable 2, JESS, SCD2</td><td>bis 32</td><td>bis 64</td></tr></table>
+ <div class="merke" style="font-size:16px"><b>Pegel = Umsetzer − Kabel − Durchgang der Dosen davor − Anschlussdämpfung</b></div>
+ <p><b>Dosen in Reihe:</b> vorne große Anschlussdämpfung, hinten kleine. Am Ende sitzt eine Enddose oder ein Abschlusswiderstand.</p>
+ <p><b>Beispiel 3. Dose:</b> 85 dBµV, 20 m Kabel mit 20 dB je 100 m, zwei Dosen davor mit je 1,5 dB, Anschluss 10 dB → 85 − 4 − 3 − 10 = <b>68 dBµV</b></p>
+ ${TB("Einkabelsysteme")}`,
+e2:()=>`<table><tr><th>Bauteil</th><th>Aufgabe</th><th>Einsatz</th></tr><tr><td><b>Verteiler</b></td><td>teilt gleichmäßig auf</td><td>gleichwertige Leitungen</td></tr><tr><td><b>Abzweiger</b></td><td>nimmt nur wenig aus dem Stamm</td><td>Steigleitung über mehrere Stockwerke</td></tr><tr><td><b>Abschluss 75 Ω</b></td><td>nimmt das Signal am Ende auf</td><td>offene Ausgänge, Ende der Reihe</td></tr></table>
+ <div id="viz"></div>
+ <p><b>DC-Block:</b> Liegt Gleichspannung auf der Leitung, z. B. bei Sat und Einkabel, muss der Abschluss einen Kondensator haben. Er sperrt Gleichspannung und lässt das Signal durch. Am Multimeter zeigt er deshalb keinen Durchgang.</p>
+ ${TB("Verteiler, Abzweiger, Abschlusswiderstand")}`,
+e3:()=>`<p>Pegel und MER gehören zusammen. Der <b>Pegel</b> sagt, wie stark das Signal ist. Der <b>MER-Wert</b> sagt, wie sauber es ist.</p>
+ <div id="viz"></div>
+ <table><tr><th>Signal</th><th>Pegel an der Dose</th><th>MER mindestens</th></tr><tr><td>DVB-S (QPSK)</td><td>47–77 dBµV</td><td>11 dB</td></tr><tr><td>DVB-S2 (8PSK)</td><td>47–77 dBµV</td><td>14 dB</td></tr><tr><td>DVB-T2 (64-QAM)</td><td>39–74 dBµV</td><td>möglichst groß</td></tr></table>
+ <p><b>Fehlerraten:</b> DVB-S zeigt CBER und VBER, DVB-S2 zeigt CBER und LBER. Kleiner ist besser.</p>
+ <p class="klein">Richtwerte nach Herstellerangaben zur DIN EN 60728-1, mit dem Tabellenbuch abgleichen.</p>${TB("Messen an Empfangsanlagen")}`,
+e4:()=>`<p>Ein <b>SAT&gt;IP-Server</b> empfängt Sat-Signale und schickt sie als Datenpakete ins Heimnetz. Tablet, Laptop oder Fernseher holen sie mit einer App ab. Dafür braucht es <b>ein Netzwerk, aber kein Internet</b>.</p>
+ <div id="viz"></div>
+ <ul><li><b>Tuner:</b> Jeder Tuner empfängt einen Transponder.</li><li><b>Datenrate:</b> Rechenwert rund 15 Mbit/s je HD-Programm.</li><li><b>Adressen:</b> Server und Endgerät müssen im selben Netz sein. Bei der Maske 255.255.255.0 sind die ersten drei Zahlen gleich.</li></ul>
+ <table><tr><th>Haus</th><th>passendes System</th></tr><tr><td>jeder Raum hat eine eigene Koaxialleitung</td><td>Sternnetz mit Multischalter</td></tr><tr><td>eine Leitung für mehrere Räume</td><td>Einkabelsystem</td></tr><tr><td>Netzwerk vorhanden, keine Antennendose</td><td>SAT&gt;IP</td></tr></table>
+ ${TB("SAT>IP, Heimnetz")}`,
+e5:()=>`<div id="viz"></div>
+ <p><b>F-Stecker prüfen:</b> Innenleiter steht wenig über, kein Schirmdraht berührt ihn. Durchgang von Ende zu Ende fast 0 Ω, Innenleiter gegen Schirm kein Durchgang.</p>
+ <table><tr><th>Verbindung</th><th>mindestens (Kupfer)</th></tr><tr><td>Mast über dem Dach zur Haupterdungsschiene</td><td><b>16 mm²</b></td></tr><tr><td>Kabelschirme, Multischalter, Verteiler (Potentialausgleich)</td><td><b>4 mm²</b></td></tr></table>
+ <p><b>Zweiter Satellit:</b> Erst LNB A einstellen, dann nur noch LNB B auf dem Halter verschieben und drehen. Der Spiegel vertauscht die Seiten.</p>
+ <div class="achtung"><b>Sicherheit:</b> Niederohmig messen nur an der abgeschalteten Anlage. Aufs Dach nur mit Absturzsicherung.</div>
+ ${TB("F-Stecker, Erdung, Potentialausgleich")}`,
 d1:()=>`<p><b>Terrestrisch</b> heißt: Das Signal kommt von einem Sendemast auf der Erde.</p>
  <table><tr><th></th><th>DVB-T2 HD (Fernsehen)</th><th>DAB+ (Radio)</th></tr><tr><td><b>Bereich</b></td><td>UHF, 470–694 MHz</td><td>VHF Band III, 174–230 MHz</td></tr><tr><td><b>Einteilung</b></td><td>Kanäle 21–48, je 8 MHz</td><td>Blöcke, je rund 1,5 MHz</td></tr><tr><td><b>Übertragung</b></td><td>OFDM, oft 64-QAM</td><td>OFDM mit DQPSK, sehr robust</td></tr><tr><td><b>Sender Ochsenkopf</b></td><td>horizontal polarisiert</td><td>vertikal polarisiert</td></tr></table>
  <div class="merke" style="font-size:16px"><b>f = 306 MHz + Kanal · 8 MHz</b> &nbsp;·&nbsp; <b>λ in m = 300 : f in MHz</b></div>
@@ -898,6 +994,11 @@ a8:()=>`<p>Antennen müssen sicher befestigt sein. Der Wind drückt auf jede Ant
 
 /* ---------- Karteikarten ---------- */
 const KARTEN = {
+ e1:[["Was ist ein <b>Userband</b>?","eine feste Frequenz, die nur einem Receiver gehört"],["Wer bekommt die niedrigste Frequenz?","der Raum mit der <b>längsten</b> Leitung"],["Zwei Receiver auf demselben Userband?","Sie stören sich."],["Wie viele Receiver erlaubt <b>EN 50494</b> je Leitung?","bis zu <b>8</b>"],["Wie viele Receiver erlaubt <b>EN 50607</b> je Leitung?","bis zu <b>32</b>"],["Dosen in Reihe: Wo sitzt die große Anschlussdämpfung?","<b>vorne</b>, nahe am Umsetzer"],["Was macht eine programmierbare Dose?","Sie lässt nur freigegebene Userbänder durch."]],
+ e2:[["Verteiler oder Abzweiger: Wer teilt gleichmäßig auf?","der <b>Verteiler</b>"],["Wofür nimmst du einen <b>Abzweiger</b>?","um aus einer Stammleitung wenig herauszunehmen, z. B. je Stockwerk"],["Was passiert an einem offenen Leitungsende?","<b>Reflexion</b>: Das Signal läuft zurück."],["Welcher Wert gehört ans Ende?","<b>75 Ω</b>"],["Wann brauchst du einen <b>DC-Block</b>?","wenn Gleichspannung auf der Leitung liegt"],["Was zeigt das Multimeter an einem Abschluss mit DC-Block?","keinen Durchgang, der Kondensator sperrt"]],
+ e3:[["Pegelbereich an der Sat-Dose?","<b>47–77 dBµV</b>"],["MER-Richtwert für <b>8PSK</b>?","mindestens <b>14 dB</b>"],["MER-Richtwert für <b>QPSK</b>?","mindestens <b>11 dB</b>"],["Pegel gut, MER schlecht: Hilft ein Verstärker?","Nein, er hebt auch das Rauschen an."],["Pegel zu groß: Was setzt du ein?","ein Dämpfungsglied"],["Welche Fehlerrate gehört zu <b>DVB-S2</b>?","LBER (und CBER)"]],
+ e4:[["Was macht ein <b>SAT&gt;IP-Server</b>?","Er macht aus Sat-Signalen Datenpakete für das Heimnetz."],["Braucht SAT&gt;IP Internet?","Nein, nur ein Netzwerk."],["Was empfängt ein Tuner?","<b>einen</b> Transponder"],["Rechenwert je HD-Programm?","rund <b>15 Mbit/s</b>"],["Zimmer ohne Antennendose, WLAN vorhanden. Welches System?","SAT&gt;IP"]],
+ e5:[["Innenleiter gegen Schirm bei offenen Enden?","kein Durchgang"],["Häufigste Ursache für einen Kurzschluss im F-Stecker?","ein Schirmdraht am Innenleiter"],["Mindestquerschnitt <b>Erdungsleiter</b> vom Mast?","<b>16 mm² Cu</b>"],["Mindestquerschnitt <b>Potentialausgleich</b>?","<b>4 mm² Cu</b>"],["Wo misst du bei der Fehlersuche zuerst?","in der Mitte, das halbiert den Bereich"],["Wie stellst du den zweiten LNB ein?","nur auf dem Halter verschieben und drehen, Spiegel bleibt fest"]],
  d1:[["Frequenzbereich von <b>DVB-T2 HD</b>?","UHF, <b>470–694 MHz</b> (Kanal 21–48)"],["Frequenzbereich von <b>DAB+</b>?","VHF Band III, <b>174–230 MHz</b>"],["Wie berechnest du die Kanalmitte bei DVB-T2?","f = 306 MHz + Kanal · 8 MHz"],["Kurzformel für die Wellenlänge?","λ in m = <b>300 : f in MHz</b>"],["Wie lang ist ein einfacher Dipol?","etwa <b>λ/2</b>"],["Polarisation am Ochsenkopf?","DVB-T2 <b>horizontal</b>, DAB+ <b>vertikal</b>"],["Was ist ein <b>Gleichwellennetz</b>?","Mehrere Sender strahlen dasselbe Programmpaket auf derselben Frequenz aus."],["Wozu dient das <b>Schutzintervall</b>?","Echos, die in dieser Zeit ankommen, stören nicht."]],
  d2:[["Wonach richtest du die Antenne fein aus?","nach der größten <b>MER</b>, der Pegel dient zur Kontrolle"],["Mindestpegel DVB-T2 (64-QAM) an der Dose?","<b>39 dBµV</b>"],["Mindestpegel DAB+ an der Dose?","<b>28 dBµV</b>"],["Was ist das <b>Vor-Rück-Verhältnis</b>?","Pegel von vorn − Pegel von hinten"],["Pegel gut, aber keine Programme. Was fehlt?","der Sendersuchlauf"],["Alle Kanäle eines Senders plötzlich weg. Was prüfst du?","ob der Sender noch in Betrieb ist"],["Wie lange gibt es DVB-T2 noch?","Ein Ende vor 2031 ist nicht geplant, danach ist es offen (Stand 12/2026)."]],
  b1:[["Was ist der <b>HÜP</b>?","Hausübergabepunkt: Hier endet das Netz des Kabelbetreibers."],["Größter Vorteil des <b>Sternnetzes</b>?","Ein Fehler stört nur eine Wohnung."],["Nachteil des Sternnetzes?","mehr Kabel"],["Was kommt an freie Verteilerausgänge?","Abschlusswiderstand <b>75 Ω</b>"],["Mindestquerschnitt für den Potentialausgleich?","<b>4 mm² Cu</b>"],["Woran erkennst du eine <b>Enddose</b>?","Sie hat nur einen Kabelanschluss, den Eingang."]],
@@ -920,6 +1021,35 @@ const KARTEN = {
 
 /* ---------- Quiz ---------- */
 const QUIZ = {
+ e1:[
+  {typ:"zahl",k:"IA3",f:"Umsetzer 84 dBµV, 30 m Kabel mit 20 dB je 100 m, eine Dose davor mit 1,5 dB Durchgang, Anschlussdämpfung 11 dB. Welcher Pegel liegt an?",l:65.5,nk:1,einheit:"dBµV",e:"Kabel 6 dB; 84 − 6 − 1,5 − 11 = 65,5 dBµV"},
+  {typ:"zahl",k:"IB2",f:"Ein Wohnheim hat 20 Fernseher. Ein Umsetzer bietet 8 Userbänder. Wie viele Umsetzer sind mindestens nötig?",l:3,nk:0,einheit:"Stück",e:"20 : 8 = 2,5, aufgerundet 3"},
+  {typ:"zu",k:"IA1",f:"Ordne zu.",p:[["EN 50494, Receiver je Leitung","bis 8"],["EN 50607, Receiver je Leitung","bis 32"],["EN 50494, Satelliten","bis 2"],["EN 50607, Satelliten","bis 64"]],e:"JESS und Unicable 2 folgen der EN 50607."},
+  {typ:"mc",k:"IB2",f:"Welche Reihenfolge der Anschlussdämpfung passt, wenn drei Dosen hintereinander sitzen?",o:["16 dB, 13 dB, 10 dB","10 dB, 13 dB, 16 dB","10 dB, 10 dB, 16 dB","16 dB, 10 dB, 16 dB"],r:0,e:"Vorne liegt viel Pegel an, dort darf mehr gedämpft werden."},
+  {typ:"mc",k:"IA2",f:"Ein Gast stellt seinen Fernseher auf das Userband des Nachbarzimmers. Was verhindert die Störung?",o:["eine programmierte Dose, die dieses Userband sperrt","ein längeres Anschlusskabel","ein Verstärker in der Dose","ein zweiter Satellit"],r:0,e:"Die Dose lässt nur freigegebene Userbänder durch."}],
+ e2:[
+  {typ:"mc",k:"IA2",f:"Ein Haus hat eine Steigleitung über fünf Stockwerke. Womit versorgst du jedes Stockwerk?",o:["mit einem Abzweiger je Stockwerk","mit fünf Verteilern hintereinander ohne Abschluss","mit fünf Antennen","mit einem Abschlusswiderstand je Stockwerk"],r:0,e:"Der Abzweiger nimmt nur wenig heraus, für die anderen bleibt genug."},
+  {typ:"zahl",k:"IA3",f:"Verteilereingang 71 dBµV, Verteiler 6 dB, Abzweig 12 dB, Kabel 3,5 dB. Welcher Pegel kommt an?",l:49.5,nk:1,einheit:"dBµV",e:"71 − 6 − 12 − 3,5 = 49,5 dBµV"},
+  {typ:"mc",k:"IA2",f:"Woran erkennst du im Messbild eine Reflexion?",o:["Der Pegel schwankt von Kanal zu Kanal.","Alle Kanäle sind gleich schwach.","Der Bildschirm wird blau.","Die Sat-ZF ist doppelt so groß."],r:0,e:"Hin- und rücklaufendes Signal überlagern sich je nach Frequenz verschieden."},
+  {typ:"mc",k:"IB2",f:"Freier Ausgang an einem Verteiler im Einkabelsystem. Was schraubst du an?",o:["Abschlusswiderstand 75 Ω mit DC-Block","Abschlusswiderstand 75 Ω ohne DC-Block","nichts","ein offenes Kabel"],r:0,e:"Auf der Leitung liegt Gleichspannung. Ohne DC-Block fließt dauernd Strom."},
+  {typ:"zu",k:"IA2",f:"Ordne zu.",p:[["Verteiler","teilt gleichmäßig auf"],["Abzweiger","nimmt wenig aus dem Stamm"],["Abschlusswiderstand","verhindert Reflexionen"],["DC-Block","sperrt Gleichspannung"]],e:"Jedes Bauteil hat seine eigene Aufgabe."}],
+ e3:[
+  {typ:"mc",k:"IB3",f:"DVB-S2: Pegel 73 dBµV, MER 9,5 dB. Was tust du?",o:["Stecker, Dose und Kabel prüfen","einen Verstärker einbauen","den Receiver lauter stellen","nichts, alles gut"],r:0,e:"Der Pegel passt, das Signal ist aber nicht sauber genug."},
+  {typ:"zahl",k:"IA3",f:"DVB-S2: MER 16,4 dB. Wie groß ist die Reserve über dem Richtwert?",l:2.4,nk:1,einheit:"dB",e:"16,4 − 14 = 2,4 dB"},
+  {typ:"zahl",k:"IA3",f:"An einer Sat-Dose misst du 82,5 dBµV. Um wie viel dB musst du mindestens dämpfen?",l:5.5,nk:1,einheit:"dB",e:"82,5 − 77 = 5,5 dB"},
+  {typ:"mc",k:"IB3",f:"Vier Wohnungen im Sternnetz, alle haben MER 11 dB bei DVB-S2. Wo suchst du?",o:["vor dem Multischalter, z. B. an der Antenne","in der ersten Wohnung","am Fernseher der vierten Wohnung","am Router"],r:0,e:"Sind alle gleich betroffen, liegt die Ursache vor der Verteilung."},
+  {typ:"mc",k:"IA2",f:"Welche Fehlerrate ist am besten?",o:["2 · 10⁻⁸","2 · 10⁻⁶","2 · 10⁻⁴","2 · 10⁻²"],r:0,e:"Je kleiner die Fehlerrate, desto weniger falsche Bits."}],
+ e4:[
+  {typ:"zahl",k:"IA3",f:"Vier Geräte sehen HD mit je 15 Mbit/s. Welche Datenrate braucht das Netzwerk?",l:60,nk:0,einheit:"Mbit/s",e:"4 · 15 = 60 Mbit/s"},
+  {typ:"mc",k:"IB3",f:"Der Internetanschluss ist gestört. Was passiert mit SAT>IP?",o:["Es läuft weiter, das Heimnetz genügt.","Es fällt sofort aus.","Es läuft nur noch in Schwarz-Weiß.","Es schaltet auf DVB-C um."],r:0,e:"Das Signal kommt vom Satelliten, nicht aus dem Internet."},
+  {typ:"mc",k:"IA2",f:"Ein Server mit 4 Tunern, sechs Geräte mit sechs Transpondern. Was passiert?",o:["Zwei Geräte bekommen kein Bild.","Alle sechs laufen.","Kein Gerät läuft.","Der Server baut zwei Tuner nach."],r:0,e:"Jeder Tuner empfängt nur einen Transponder."},
+  {typ:"zu",k:"IB2",f:"Welches System passt?",p:[["eigene Koaxialleitung je Raum","Sternnetz"],["eine Leitung für mehrere Räume","Einkabelsystem"],["nur Netzwerk vorhanden","SAT>IP"]],e:"Die vorhandenen Leitungen entscheiden mit."}],
+ e5:[
+  {typ:"mc",k:"IB3",f:"Hinter dem Multischalter ist das Signal gut, an der Dose schlecht. Wo liegt der Fehler?",o:["zwischen Multischalter und Dose","am LNB","an der Antenne","zwischen LNB und Multischalter"],r:0,e:"Bis zum Multischalter ist alles in Ordnung."},
+  {typ:"zu",k:"IA1",f:"Ordne den Mindestquerschnitt zu.",p:[["Erdungsleiter vom Mast","16 mm² Cu"],["Potentialausgleich der Schirme","4 mm² Cu"]],e:"Beide enden an der Haupterdungsschiene."},
+  {typ:"zahl",k:"IA3",f:"Anzeige 0,61 Ω, Messleitungen allein 0,34 Ω. Wie groß ist der Widerstand der Verbindung?",l:.27,nk:2,einheit:"Ω",e:"0,61 − 0,34 = 0,27 Ω"},
+  {typ:"mc",k:"IB2",f:"Der Innenleiter endet hinter der Vorderkante im Stecker. Was ist die Folge?",o:["Der Kontakt fehlt oder wackelt.","Der Pegel verdoppelt sich.","Die Buchse schmilzt.","Der Satellit wechselt."],r:0,e:"Der Innenleiter muss etwas überstehen."},
+  {typ:"mc",k:"IB3",f:"Drei Dosen in Reihe. Dose 1 und 3 gut, Dose 2 schlecht. Wo ist der Fehler?",o:["an Dose 2 selbst","zwischen Dose 1 und 2","hinter Dose 3","am Umsetzer"],r:0,e:"Dose 3 bekommt ihr Signal durch Dose 2 hindurch. Die Leitung ist also in Ordnung."}],
  d1:[
   {typ:"zu",k:"IA1",f:"Ordne die Frequenzbereiche zu.",p:[["DVB-T2 HD","470–694 MHz"],["DAB+","174–230 MHz"],["UKW","87,5–108 MHz"]],e:"DVB-T2 liegt im UHF-Bereich, DAB+ im VHF-Bereich."},
   {typ:"zahl",k:"IA3",f:"Auf welcher Frequenz liegt die Mitte von Kanal 45?",l:666,nk:0,einheit:"MHz",e:"306 + 45 · 8 = 666 MHz"},
