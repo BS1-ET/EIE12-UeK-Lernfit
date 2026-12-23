@@ -1110,12 +1110,13 @@ function seiteArena(ziel){
  `:`<div class="karte"><p>Der Gaming-Modus ist aus. Du lernst ganz normal weiter, es werden keine Volt und Lerntage gezählt, und du erscheinst nicht in Rangliste und Klassen-Akku.</p><p><button class="btn" onclick="gmSchalten(true)">🎮 Gaming-Modus einschalten</button></p></div>`}
  <div class="karte"><h3>So funktioniert's</h3><ul class="regeln">
   <li><b>⚡ Volt</b> gibt es für echtes Lernen: richtige Quizantwort +${GM.QUIZ_RICHTIG} V · Quiz bestanden +${GM.QUIZ_BESTANDEN} V · 100 % +${GM.QUIZ_100} V · Trainer-Aufgabe richtig +${GM.TRAINER} V · Karteikarte ein Fach weiter +${GM.KARTE} V (max. ${GM.KARTEN_LIMIT} V/Tag) · Abschlusstest +${GM.TEST_ERST} V · Abzeichen +${GM.ABZEICHEN} V. Höchstens ${GM.TAGESLIMIT} V pro Tag.</li>
+  <li><b>📘 Unterricht zählt nicht:</b> Volt gibt es nur in den Lernfit-Apps. Für Lernsituationen und ihre Tests gibt es keine – egal ob du online oder auf Papier arbeitest. So ist es für alle fair.</li>
   <li><b>✅ Lerntag:</b> Ab <b>${GM.TAGESZIEL} V an einem Tag</b> zählt der Tag. Dafür brauchst du etwa 20–30 Minuten konzentriertes Lernen – danach darfst du aufhören.</li>
   <li><b>🔥 Uptime:</b> Wochen in Folge mit mindestens <b>${GM.WOCHENZIEL} Lerntagen</b> (Mo–So) – im Block <b>und</b> in der Zeit im Betrieb. Einmal pro Monat rettet dich ein <b>🃏 Joker</b>. In den Ferien pausiert die Uptime.</li>
   <li><b>🔋 Klassen-Akku:</b> Alle Lerntage der Klasse in dieser Woche. Voll ist er, wenn jede und jeder mit Gaming-Modus ${GM.WOCHENZIEL} Lerntage hat. Wer den Gaming-Modus ausschaltet, zählt nicht mit.</li>
   <li><b>⚡ Impuls:</b> Schick bis zu ${GM.IMPULSE_PRO_WOCHE} Mitschülern pro Woche einen Impuls. Erreicht er oder sie innerhalb von 3 Tagen ein Tagesziel, bekommt ihr beide +${GM.IMPULS} V.</li>
   <li><b>🎁 Boni:</b> Für jeden neuen Hauptrang ab ${RAENGE[GM_B.RANG_AB][0]}, alle ${GM_B.UPTIME} Wochen Uptime, alle bestandenen Abschlusstests einer App und ${GM_B.FREI} Lerntage in der Zeit im Betrieb (zwischen zwei Blöcken) bekommst du einen Code – damit darfst du zur Lehrkraft. Ab ${Math.round(GM_B.KLASSE*100)} % Klassen-Akku in einer Woche gibt es einen Klassenbonus. Boni haben nichts mit Noten zu tun.</li>
-  <li><b>🔗 Ein Konto:</b> Volt, Uptime, Rang und Pseudonym gelten gemeinsam in allen Lern-Apps der EIE 12 (Startseite, Lernfit GuS, Lernfit ÜuK, Kunsthaus-Tests). Mit deiner Lernkarte bist du überall angemeldet – auf jedem Gerät mit demselben Namen.</li>
+  <li><b>🔗 Ein Konto:</b> Volt, Uptime, Rang und Pseudonym gelten gemeinsam in allen Lern-Apps der EIE 12 (Startseite, Lernfit GuS, Lernfit ÜuK). Mit deiner Lernkarte bist du überall angemeldet – auf jedem Gerät mit demselben Namen.</li>
   <li><b>🎲 Pseudonym:</b> Dein Name wird zufällig erzeugt – niemand in der Klasse sieht, wer du bist. Du kannst 3× neu würfeln.</li></ul></div>
  </div>`;
  if(online) gmKlasseLaden();
