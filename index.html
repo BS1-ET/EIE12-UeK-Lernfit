@@ -246,7 +246,7 @@ const lg=x=>Math.log10(x);
    ========================================================= */
 const THEMEN = [
  {id:"ant", nr:1, icon:"📡", titel:"Grundlagen der Antennentechnik", text:"Frequenzen, Pegel und Dämpfung, Pegelplan, Koaxialkabel, Antennensteckdosen, Verteiler und Abzweiger, Netzstrukturen, Mast und Erdung", aktiv:true},
- {id:"sat", nr:2, icon:"🛰️", titel:"Satellitenempfang DVB-S/S2", text:"LNB, Sat-ZF, Multischalter, Einkabelsysteme, optisches LNB"},
+ {id:"sat", nr:2, icon:"🛰️", titel:"Satellitenempfang DVB-S/S2", text:"LNB, Sat-ZF, Schaltsignale, Multischalter, Einkabel, Messen mit MER und BER"},
  {id:"bk", nr:3, icon:"🏢", titel:"Kabelanschluss DVB-C und Verstärkertechnik", text:"Übergabepunkt, Hausverstärker, Rückkanal, Pegelfenster"},
  {id:"t2", nr:4, icon:"📶", titel:"DVB-T2 HD und DAB+", text:"Terrestrischer Empfang, Antennenauswahl, Planungsaufgabe"},
  {id:"plan", nr:5, icon:"📐", titel:"Empfangsanlagen planen und einmessen", text:"10 Planungsschritte, Messempfänger, MER und BER"},
@@ -265,14 +265,26 @@ const THEMA_ST = {
  {id:"a3", icon:"📈", titel:"Pegelplan", text:"Pegel an der Antennensteckdose berechnen und bewerten", tool:["🧮 Pegelplan-Trainer","planTrainer"], init:"planViz"},
  {id:"a8", icon:"🏗️", titel:"Mast, Windlast und Erdung", text:"Biegemoment, Faktor 1,37, gefährdeter und ungefährdeter Bereich", tool:["🧮 Biegemoment-Trainer","mastTrainer"], init:"mastViz"},
  {id:"atest", icon:"🏁", titel:"Abschlusstest Grundlagen Antennentechnik", text:"14 gemischte Fragen – bestanden ab 80 %", test:true}
+ ],
+ sat:[
+ {id:"s1", icon:"🛰️", titel:"Satellit, Ku-Band und LNB", text:"Downlink, Polarisation, Aufbau und Aufgabe des LNB", init:"lnbViz"},
+ {id:"s2", icon:"🔀", titel:"Sat-ZF und Schaltsignale", text:"Low- und High-Band, 14/18 V, 22 kHz, DiSEqC", tool:["🧮 Sat-ZF-Trainer","satTrainer"], init:"ebenenViz"},
+ {id:"s3", icon:"🕸️", titel:"LNB-Typen, Multischalter, Einkabel", text:"Quad oder Quattro, 5/8 oder 9/8, Stern oder Einkabel", init:"msViz"},
+ {id:"s4", icon:"📏", titel:"Ausrichten, messen, Fehler finden", text:"Azimut, Elevation, Pegel, MER, BER, Fehlerbilder", init:"merViz"},
+ {id:"stest", icon:"🏁", titel:"Abschlusstest Satellitenempfang", text:"12 gemischte Fragen – bestanden ab 80 %", test:true}
  ]
 };
 const STATIONEN=[].concat(...Object.entries(THEMA_ST).map(([t,a])=>a.map(x=>Object.assign(x,{thema:t}))));
-const TEST_ANZ={ant:{n:14,anz:{a1:1,a2:2,a3:2,a4:2,a5:2,a6:2,a7:1,a8:2}}};
+const TEST_ANZ={ant:{n:14,anz:{a1:1,a2:2,a3:2,a4:2,a5:2,a6:2,a7:1,a8:2}},sat:{n:12,anz:{s1:2,s2:4,s3:3,s4:3}}};
 const LEIT={
+ sat:`Gehört zu LS 2 bis 4 „Fernsehen für Familie Wagner“: Vom Satelliten ins Kabel, Anlage aufbauen, Signal messen. Hier übst du die Grundlagen mit anderen Zahlen.`,
  ant:`Du arbeitest bei der <i>Elektro Waldstein GmbH</i> in Bayreuth (fiktiv). Die Wohnbau Roter Main eG lässt in einem Mehrfamilienhaus die alte Antennenanlage erneuern. Deine Meisterin Frau Kernbach nimmt dich zur Bestandsaufnahme mit: Auf dem Dach stehen ein Mast mit UKW- und DVB-T-Antenne und eine Sat-Schüssel, im Keller hängt ein Verstärker, in den Wohnungen gibt es alte Durchgangsdosen in Reihe. Mehrere Mieter klagen über schlechten Empfang. Frau Kernbach will, dass du <b>die Bauteile benennen</b>, <b>Pegel berechnen und bewerten</b> und <b>erklären kannst, warum eine Sternstruktur besser wäre</b>. Erst nach dem bestandenen Abschlusstest planst du mit ihr die neue Anlage.`
 };
-const ZIELE_T = {ant:[
+const ZIELE_T = {sat:[
+ ["IA1","nennen Ku-Band, Bandgrenze, Oszillatorfrequenzen und Sat-ZF-Bereich."],
+ ["IA2","erklären die Aufgabe des LNB, die vier Sat-ZF-Ebenen und den Unterschied zwischen Pegel und MER."],
+ ["IA3","berechnen Sat-ZF und Sendefrequenz und ordnen Spannung und 22-kHz-Signal zu."],
+ ["IB2","wählen LNB-Typ und Multischalter passend zur Anlage aus und grenzen Fehler ein."]],ant:[
  ["IA1","nennen die Frequenzbereiche von UKW, DAB+, DVB-T2, DVB-C und DVB-S sowie die Bauteile einer Empfangsverteilanlage."],
  ["IA2","erklären relative und absolute Pegel, den Wellenwiderstand, die Frequenzabhängigkeit der Kabeldämpfung, Entkopplung und die Vor- und Nachteile der Netzstrukturen."],
  ["IA3","berechnen Dämpfungs- und Verstärkungsmaße, rechnen dBµV in Spannungen um, erstellen Pegelpläne und berechnen das Biegemoment am Mast."],
@@ -585,7 +597,74 @@ function mastZufall(){
 function mastTrainer(z){starteTrainer(z,"mast",MAST_SKRIPT,mastZufall);}
 
 /* ---------- Erklärungen ---------- */
+/* ---------- Thema 2: Satellitenempfang ---------- */
+function lnbViz(z){
+ const K=[["Polarisations-","weiche"],["rauscharmer","Verstärker"],["Bandpass",""],["Mischer",""],["ZF-","Verstärker"],["Umschalter",""]];
+ let s=MK+tx(300,20,"Weg des Signals durch den LNB","middle",14,"#202124","bold");
+ K.forEach(([a,b],i)=>{const x=10+i*98;s+=BOX(x,60,86,50,"")+tx(x+43,b?82:90,a,"middle",12)+(b?tx(x+43,98,b,"middle",12):"")+(i<5?PF(x+86,85,x+98,85):"");});
+ s+=BOX(304,150,86,46,"")+tx(347,170,"Oszillator","middle",12)+tx(347,186,"9,75 / 10,60 GHz","middle",10)+PF(347,150,347,112);
+ s+=tx(12,50,"10,70–12,75 GHz","start",12,"#1565c0","bold")+tx(588,50,"950–2150 MHz","end",12,"#1565c0","bold");
+ document.getElementById(z).innerHTML=sv(600,205,s,640);
+}
+let EB={u:14,f:0};
+function ebenenViz(z){
+ const b=(k,v,t)=>`<button class="btn ${EB[k]===v?'':'zweit'}" onclick="EB.${k}=${v};ebenenViz('${z}')">${t}</button>`;
+ const e=[[14,0,"V-Low"],[14,1,"V-High"],[18,0,"H-Low"],[18,1,"H-High"]];
+ document.getElementById(z).innerHTML=`<div class="merke"><b>Ausprobieren:</b> Spannung ${b("u",14,"14 V")} ${b("u",18,"18 V")} &nbsp; 22 kHz ${b("f",0,"aus")} ${b("f",1,"an")}
+ <p style="display:flex;gap:6px;flex-wrap:wrap">${e.map(([u,f,t])=>`<span style="padding:8px 14px;border-radius:8px;border:2px solid ${u===EB.u&&f===EB.f?'#2e7d32':'#bbb'};${u===EB.u&&f===EB.f?'font-weight:bold':'opacity:.6'}">${u===EB.u&&f===EB.f?'✓ ':''}${t}</span>`).join("")}</p>
+ Der Receiver bekommt jetzt <b>${EB.u===14?"vertikale":"horizontale"}</b> Sender im <b>${EB.f?"High-Band (ab 11 700 MHz)":"Low-Band (unter 11 700 MHz)"}</b>.</div>`;
+}
+function msViz(z){
+ let s=MK+BOX(210,20,180,34,"")+tx(300,42,"Quattro-LNB","middle",13,"#202124","bold")+BOX(150,110,300,46,"")+tx(300,138,"Multischalter 5/8","middle",14,"#202124","bold");
+ ["V-Low","V-High","H-Low","H-High"].forEach((t,i)=>{const x=225+i*50;s+=LN(x,54,x,110,"#1565c0",2.5)+tx(x+4,84,t,"start",10,"#1565c0");});
+ for(let i=0;i<8;i++){const x=170+i*37;const an=i<5;s+=LN(x,156,x,an?200:172,an?"#1565c0":"#999",2);s+=an?`<circle cx="${x}" cy="210" r="10" fill="#fff" stroke="#202124" stroke-width="1.5"/><line x1="${x}" y1="200" x2="${x}" y2="220" stroke="#202124"/><circle cx="${x-5}" cy="210" r="1.8"/><circle cx="${x+5}" cy="210" r="1.8"/>`:`<rect x="${x-8}" y="172" width="16" height="7" fill="#fff" stroke="#202124"/>`;}
+ s+=tx(244,240,"5 Dosen, jede mit eigenem Kabel","middle",11)+tx(410,196,"3 Abschluss-","middle",10)+tx(410,208,"widerstände","middle",10);
+ document.getElementById(z).innerHTML=sv(600,250,s,620);
+}
+let MERW=16;
+function merViz(z){
+ const el=document.getElementById(z);
+ el.innerHTML=`<div class="merke"><b>Ausprobieren:</b> Schiebe den MER-Wert und beobachte die Punktwolken (QPSK).<br><input type="range" min="4" max="20" step="1" value="${MERW}" style="width:100%;max-width:420px" aria-label="MER in dB" oninput="MERW=+this.value;merBild()"> <b id="merw"></b><div id="merb"></div></div>`;
+ merBild();
+}
+function merBild(){
+ const sg=80*Math.pow(10,-MERW/20)/Math.SQRT2;let s=LN(10,120,230,120,"#999",1)+LN(120,10,120,230,"#999",1),q=7;const zf=()=>{q=(q*16807)%2147483647;return q/2147483647;};
+ [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,b])=>{for(let i=0;i<60;i++){const r=Math.sqrt(-2*Math.log(zf())),w=2*Math.PI*zf();s+=`<circle cx="${Math.max(12,Math.min(228,120+a*56.6+r*Math.cos(w)*sg)).toFixed(1)}" cy="${Math.max(12,Math.min(228,120+b*56.6+r*Math.sin(w)*sg)).toFixed(1)}" r="2" fill="#1565c0" fill-opacity=".55"/>`;}});
+ $("#merb").innerHTML=sv(240,240,s,260);
+ $("#merw").textContent=MERW+" dB – "+(MERW>=14?"sauber, gute Reserve":MERW>=11?"Richtwert für QPSK erreicht, wenig Reserve":"zu niedrig, Bitfehler drohen");
+}
+const SAT_SKRIPT=[{f:"Ein Transponder sendet auf 10 936 MHz vertikal. Berechne die Sat-ZF.",l:1186,nk:0,einheit:"MHz",hilfen:["Liegt die Frequenz unter oder über 11 700 MHz?","Low-Band: minus 9 750 MHz. High-Band: minus 10 600 MHz."],weg:"Low-Band: 10 936 − 9 750 = 1 186 MHz, 14 V, 22 kHz aus"}];
+function satZufall(){
+ const hi=Math.random()<.5,f=hi?zufall(11720,12730):zufall(10715,11685),h=Math.random()<.5,lo=hi?10600:9750,z=f-lo,sg=`${h?"18 V":"14 V"}, 22 kHz ${hi?"an":"aus"}`;
+ const H=["Liegt die Sendefrequenz unter oder über 11 700 MHz? 22 kHz an heißt High-Band.","Low-Band: LO = 9 750 MHz. High-Band: LO = 10 600 MHz."];
+ return Math.random()<.65?{f:`Ein Transponder sendet auf ${f} MHz ${h?"horizontal":"vertikal"}. Berechne die Sat-ZF.`,l:z,nk:0,einheit:"MHz",hilfen:H,weg:`${hi?"High":"Low"}-Band: ${f} − ${lo} = ${z} MHz, ${sg}`}
+ :{f:`Das Messgerät zeigt eine Sat-ZF von ${z} MHz bei ${sg}. Auf welcher Frequenz sendet der Satellit?`,l:f,nk:0,einheit:"MHz",hilfen:H,weg:`22 kHz ${hi?"an → High":"aus → Low"}-Band: ${z} + ${lo} = ${f} MHz`};
+}
+function satTrainer(z){starteTrainer(z,"sat",SAT_SKRIPT,satZufall);}
+
 const INFO = {
+s1:()=>`<p>TV-Satelliten stehen rund <b>36 000 km</b> über dem Äquator, von uns aus immer an derselben Stelle (geostationär). Ihr Signal zur Erde, der <b>Downlink</b>, liegt im <b>Ku-Band</b> von 10,70 bis 12,75 GHz.</p>
+ <div id="viz"></div>
+ <ul><li><b>Polarisation:</b> Jede Frequenz wird doppelt genutzt, einmal horizontal (H) und einmal vertikal (V).</li><li><b>LNB</b> (Low Noise Block Converter): verstärkt rauscharm und setzt auf die <b>Sat-ZF</b> von 950 bis 2150 MHz um.</li><li><b>Warum umsetzen?</b> Bei 10 bis 12 GHz wäre die Dämpfung im Koaxialkabel viel zu groß.</li></ul>
+ ${TB("Satellitenempfang, LNB")}`,
+s2:()=>`<div class="merke" style="font-size:16px"><b>Sat-ZF = Sendefrequenz − Oszillatorfrequenz</b></div>
+ <table><tr><th>Band</th><th>Sendefrequenz</th><th>Oszillator</th><th>22 kHz</th></tr><tr><td><b>Low</b></td><td>unter 11 700 MHz</td><td>9 750 MHz</td><td>aus</td></tr><tr><td><b>High</b></td><td>ab 11 700 MHz</td><td>10 600 MHz</td><td>an</td></tr></table>
+ <p><b>Beispiel:</b> 12 304 MHz horizontal → High-Band → 12 304 − 10 600 = <b>1 704 MHz</b>, 18 V, 22 kHz an.</p>
+ <div id="viz"></div>
+ <p>Mit Spannung und 22 kHz lassen sich <b>vier Ebenen</b> wählen. Für einen <b>zweiten Satelliten</b> sendet der Receiver zusätzlich einen <b>DiSEqC</b>-Befehl (Position A oder B).</p>
+ <div class="achtung"><b>Eselsbrücke:</b> <b>H</b>orizontal = <b>h</b>öhere Spannung (18 V). High-Band = 22 kHz an.</div>
+ ${TB("Sat-ZF, Schaltsignale")}`,
+s3:()=>`<table><tr><th>LNB-Typ</th><th>Ausgänge</th><th>Einsatz</th></tr><tr><td>Single, Twin, Quad, Octo</td><td>1, 2, 4, 8 – schalten selbst um</td><td>direkt an die Receiver, ohne Multischalter</td></tr><tr><td><b>Quattro</b></td><td>4 feste Ebenen</td><td>nur mit Multischalter</td></tr><tr><td>Einkabel (Unicable, JESS)</td><td>1, jeder Receiver hat eine eigene Frequenz (Userband)</td><td>wenn nur eine Leitung da ist</td></tr></table>
+ <div id="viz"></div>
+ <p><b>Multischalter lesen:</b> 5/8 heißt 5 Eingänge (4 Sat-ZF-Ebenen + 1 terrestrisch) und 8 Teilnehmer. Für zwei Satelliten brauchst du 9 Eingänge.</p>
+ <div class="merke"><b>Einkabel:</b> Zwei Receiver dürfen nie dasselbe Userband benutzen, sonst stören sie sich.</div>
+ ${TB("Multischalter, Einkabelsysteme")}`,
+s4:()=>`<p><b>Azimut</b> = Himmelsrichtung, <b>Elevation</b> = Höhenwinkel, <b>Skew</b> = Drehung des LNB. Fein ausgerichtet wird auf den <b>größten MER-Wert</b>.</p>
+ <div id="viz"></div>
+ <table><tr><th>Größe</th><th>sagt aus</th><th>Richtwert an der Dose</th></tr><tr><td>Pegel</td><td>Wie stark?</td><td>47–77 dBµV</td></tr><tr><td>MER</td><td>Wie sauber? Je größer, desto besser</td><td>QPSK ≥ 11 dB, 8PSK ≥ 14 dB</td></tr><tr><td>BER</td><td>Anteil falscher Bits, je kleiner, desto besser</td><td>DVB-S: VBER ≤ 2 · 10<sup>−4</sup></td></tr></table>
+ <div class="achtung"><b>Stark ist nicht gleich gut:</b> Ein Verstärker hebt auch das Rauschen an. Der MER-Wert wird dadurch nicht besser.</div>
+ <table><tr><th>Fehlerbild</th><th>Denkrichtung</th></tr><tr><td>alle Dosen betroffen</td><td>Antenne, LNB, LNB-Kabel, Multischalter</td></tr><tr><td>nur eine Dose</td><td>Ausgang, Kabel, Stecker, Dose, Receiver</td></tr><tr><td>nur H fehlt</td><td>18 V kommen nicht an</td></tr><tr><td>nur High-Band fehlt</td><td>22 kHz kommen nicht an</td></tr></table>
+ <p class="klein">Richtwerte nach Herstellerangaben zur DIN EN 60728-1, mit dem Tabellenbuch abgleichen.</p>${TB("Messen an Sat-Anlagen")}`,
 a1:()=>`<p>Bevor du eine Anlage planst, musst du wissen, <b>welche Dienste</b> der Kunde empfangen will und <b>in welchem Frequenzbereich</b> sie liegen. Davon hängen Antenne, Kabel und Bauteile ab.</p>
  <div id="viz"></div>
  <table><tr><th>Empfangsweg</th><th>Wie kommt das Signal?</th><th>Typisch</th></tr>
@@ -649,6 +728,10 @@ a8:()=>`<p>Antennen müssen sicher befestigt sein. Der Wind drückt auf jede Ant
 
 /* ---------- Karteikarten ---------- */
 const KARTEN = {
+ s1:[["In welchem Frequenzbereich senden TV-Satelliten zur Erde?","<b>10,70–12,75 GHz</b> (Ku-Band)"],["Was heißt <b>LNB</b>?","Low Noise Block Converter: rauscharm verstärken und auf die Sat-ZF umsetzen"],["In welchem Bereich liegt die <b>Sat-ZF</b>?","<b>950–2150 MHz</b>"],["Warum setzt der LNB das Signal um?","Bei 10–12 GHz ist die Dämpfung im Koaxialkabel viel zu groß."],["Was bedeutet <b>geostationär</b>?","Der Satellit steht von der Erde aus immer an derselben Stelle, rund 36 000 km über dem Äquator."],["Wozu nutzt man zwei Polarisationen?","Jede Frequenz kann doppelt genutzt werden: horizontal und vertikal."]],
+ s2:[["Oszillatorfrequenz im <b>Low-Band</b>?","<b>9 750 MHz</b>"],["Oszillatorfrequenz im <b>High-Band</b>?","<b>10 600 MHz</b>"],["Wo liegt die Grenze zwischen Low- und High-Band?","bei <b>11 700 MHz</b>"],["Welche Spannung wählt <b>vertikal</b>, welche <b>horizontal</b>?","vertikal <b>14 V</b>, horizontal <b>18 V</b>"],["Was bewirkt das <b>22-kHz-Signal</b>?","Es schaltet auf das <b>High-Band</b> um."],["Wozu braucht man <b>DiSEqC</b>?","Um zwischen mehreren Satelliten umzuschalten (Position A/B)."]],
+ s3:[["Welcher LNB gehört zum <b>Multischalter</b>?","der <b>Quattro</b>-LNB mit vier festen Ebenen"],["Was kann ein <b>Quad</b>-LNB?","vier Receiver direkt versorgen, jeder Ausgang schaltet selbst um"],["Was bedeutet <b>9/8</b> beim Multischalter?","9 Eingänge (8 Sat-ZF-Ebenen + terrestrisch), 8 Teilnehmer"],["Wie viele Kabel führen von einem Quattro-LNB weg?","<b>4</b>, eines je Ebene"],["Was ist ein <b>Userband</b>?","die eigene Frequenz eines Receivers im Einkabelsystem"],["Was kommt an freie Ausgänge des Multischalters?","Abschlusswiderstände 75 Ω mit DC-Block (Herstellerangaben beachten)"]],
+ s4:[["Was ist die <b>MER</b>?","Modulation Error Ratio: Maß für die Sauberkeit des Signals in dB, je größer, desto besser"],["Zulässiger Pegel an der Dose bei DVB-S/S2?","<b>47–77 dBµV</b>"],["Richtwert der MER bei <b>8PSK</b>?","mindestens <b>14 dB</b>"],["Hilft ein Verstärker gegen Bildausfall bei Regen?","Nein, er verstärkt das Rauschen mit."],["Was ist die <b>Elevation</b>?","der Höhenwinkel der Antenne über der Waagerechten"],["An einer Dose fehlt nur H. Ursache?","18 V kommen am Multischalter nicht an, z. B. schlechter Stecker."]],
  a1:[["In welchem Frequenzbereich liegt <b>UKW-Radio</b>?","<b>87,5–108 MHz</b>"],["In welchem Frequenzbereich liegt <b>DAB+</b>?","<b>174–230 MHz</b> (Band III)"],["In welchem Frequenzbereich liegt <b>DVB-T2 HD</b>?","UHF, in Deutschland ca. <b>470–694 MHz</b>"],["In welchem Frequenzbereich arbeitet das <b>Kabelnetz (DVB-C)</b>?","<b>47–862 MHz</b>, ausgebaute Netze bis <b>1006 MHz</b>; Rückkanal ca. 5–65 MHz"],["In welchem Frequenzbereich liegt <b>DVB-S/S2</b>?","<b>10,7–12,75 GHz</b> (Ku-Band); im Kabel als Sat-ZF 950–2150 MHz"],["Nenne vier Empfangswege für TV.","<b>Terrestrisch</b> (DVB-T2), <b>Kabel</b> (DVB-C), <b>Satellit</b> (DVB-S), <b>IP-TV</b>/Streaming"],["Nenne die wesentlichen Teile einer Empfangsverteilanlage.","Antenne, Befestigung (Mast), Leitungen, Verstärker, Verteiler/Abzweiger/Weichen, Antennensteckdosen, Erdung und Potentialausgleich"]],
  a2:[["Was ist ein <b>relativer Pegel</b>?","Verhältnis von Ausgangs- zu Eingangsgröße in dB, ohne festen Bezugswert (Dämpfungs- oder Verstärkungsmaß)."],["Was braucht ein <b>absoluter Pegel</b>?","Einen festen <b>Bezugswert</b>: in der Antennentechnik <b>1 µV an 75 Ω ≙ 0 dBµV</b>."],["Warum rechnet man mit Pegeln statt mit Faktoren?","Statt zu multiplizieren und zu dividieren, kann man die dB-Werte <b>addieren und subtrahieren</b>."],["Formel <b>Spannungsdämpfungsmaß</b>?","a = 20 · lg(U<sub>1</sub>/U<sub>2</sub>) dB"],["Formel <b>Pegel → Spannung</b>?","U = 10<sup>(L/20)</sup> · 1 µV"],["Wie viel Spannung sind <b>60 dBµV</b>?","<b>1 mV</b> (80 dBµV = 10 mV, 0 dBµV = 1 µV)"],["Was bedeuten +6 dB und +20 dB bei Spannungen?","+6 dB ≈ <b>doppelte</b> Spannung, +20 dB = <b>zehnfache</b> Spannung"]],
  a3:[["Grundregel für den Pegelplan?","Pegel an der Dose = Eingangspegel <b>+ Verstärkungen − Dämpfungen</b>"],["Wie berechnest du die Kabeldämpfung?","a<sub>K</sub> = Länge · Dämpfungsbelag / 100 m"],["Mit welcher Frequenz rechnest du den Mindestpegel?","Mit der <b>höchsten Frequenz</b> und der <b>längsten Leitung</b> (ungünstigste Dose)."],["Was passiert bei zu hohem Pegel?","<b>Übersteuerung</b> des Empfängers bzw. Verstärkers – ebenfalls Bildstörungen."],["Was ist ein <b>Pegelfenster</b>?","Bereich zwischen <b>Mindest- und Höchstpegel</b>, in dem der Pegel an jeder Dose liegen muss."],["Was macht ein Verstärker im Pegelplan?","Er hebt den Pegel um sein <b>Verstärkungsmaß</b> an (+ dB)."]],
@@ -661,6 +744,30 @@ const KARTEN = {
 
 /* ---------- Quiz ---------- */
 const QUIZ = {
+ s1:[
+  {typ:"zu",k:"IA1",f:"Ordne die Frequenzbereiche zu.",p:[["Downlink Low-Band","10,70–11,70 GHz"],["Downlink High-Band","11,70–12,75 GHz"],["Sat-ZF im Kabel","950–2150 MHz"]],e:"Der LNB setzt das Ku-Band auf die Sat-ZF um."},
+  {typ:"mc",k:"IA2",f:"Welches Bauteil im LNB setzt die Frequenz um?",o:["der Mischer mit dem Oszillator","der Bandpass","die Polarisationsweiche","die F-Buchse"],r:0,e:"Der Mischer bildet aus Signal und Oszillatorfrequenz die Sat-ZF."},
+  {typ:"mc",k:"IA2",f:"Warum ist der erste Verstärker im LNB besonders rauscharm?",o:["Das Signal ist sehr schwach, eigenes Rauschen würde es verdecken.","Damit der Nachbar nichts hört.","Damit das Kabel nicht warm wird.","Weil er mit 230 V arbeitet."],r:0,e:"Rauschen, das hier entsteht, lässt sich später nicht mehr entfernen."},
+  {typ:"mc",k:"IA2",f:"Wozu werden Signale horizontal und vertikal polarisiert gesendet?",o:["Damit jede Frequenz doppelt genutzt werden kann.","Damit das Bild scharf wird.","Damit kein LNB nötig ist.","Damit der Satellit weniger wiegt."],r:0,e:"Der LNB trennt beide Polarisationen wieder."}],
+ s2:[
+  {typ:"zahl",k:"IA3",f:"Ein Transponder sendet auf 11 053 MHz (H). Berechne die Sat-ZF.",l:1303,nk:0,einheit:"MHz",e:"Low-Band: 11 053 − 9 750 = 1 303 MHz"},
+  {typ:"zahl",k:"IA3",f:"Ein Transponder sendet auf 12 422 MHz (V). Berechne die Sat-ZF.",l:1822,nk:0,einheit:"MHz",e:"High-Band: 12 422 − 10 600 = 1 822 MHz"},
+  {typ:"zahl",k:"IA3",f:"Sat-ZF 1 230 MHz, 22 kHz an. Auf welcher Frequenz sendet der Satellit?",l:11830,nk:0,einheit:"MHz",e:"High-Band: 1 230 + 10 600 = 11 830 MHz"},
+  {typ:"zahl",k:"IA3",f:"Sat-ZF 1 230 MHz, 22 kHz aus. Auf welcher Frequenz sendet der Satellit?",l:10980,nk:0,einheit:"MHz",e:"Low-Band: 1 230 + 9 750 = 10 980 MHz. Gleiche Sat-ZF, anderer Transponder!"},
+  {typ:"zu",k:"IA1",f:"Ordne die Schaltsignale den Ebenen zu.",p:[["V-Low","14 V, 22 kHz aus"],["V-High","14 V, 22 kHz an"],["H-Low","18 V, 22 kHz aus"],["H-High","18 V, 22 kHz an"]],e:"Spannung wählt die Polarisation, 22 kHz das Band."},
+  {typ:"mc",k:"IA2",f:"Warum reichen 14/18 V und 22 kHz bei zwei Satelliten nicht aus?",o:["Damit lassen sich nur vier Ebenen wählen, es gibt aber acht.","Die Spannung ist zu niedrig.","22 kHz ist zu laut.","Zwei Satelliten brauchen Wechselspannung."],r:0,e:"Den Satelliten wählt ein DiSEqC-Befehl."}],
+ s3:[
+  {typ:"mc",k:"IB2",f:"Ein Haus bekommt einen Satelliten und sieben Dosen in Sternverteilung. Was passt?",o:["Quattro-LNB und Multischalter 5/8","Quad-LNB und Multischalter 5/8","Single-LNB und Verteiler","Quattro-LNB direkt an sieben Dosen"],r:0,e:"Vier Ebenen + terrestrisch = 5 Eingänge, 8 Ausgänge für 7 Dosen."},
+  {typ:"zahl",k:"IB2",f:"Zwei Quattro-LNB versorgen einen Multischalter. Wie viele Koaxialkabel führen von den LNB zum Multischalter?",l:8,nk:0,einheit:"Kabel",e:"2 Satelliten · 4 Ebenen = 8 Kabel"},
+  {typ:"zahl",k:"IB2",f:"Ein Multischalter 9/16 versorgt elf Dosen. Wie viele Ausgänge bleiben frei?",l:5,nk:0,einheit:"Ausgänge",e:"16 − 11 = 5"},
+  {typ:"mc",k:"IA2",f:"In einem Altbau gibt es nur eine Leitung für vier Receiver. Welche Lösung passt?",o:["Einkabelsystem mit eigenem Userband je Receiver","vier Quattro-LNB","Multischalter mit vier neuen Leitungen, die niemand verlegen kann","ein stärkerer Verstärker"],r:0,e:"Im Einkabelsystem bekommt jeder Receiver eine eigene Frequenz auf derselben Leitung."},
+  {typ:"mc",k:"IA2",f:"Was passiert, wenn zwei Receiver dasselbe Userband einstellen?",o:["Sie stören sich gegenseitig.","Beide bekommen ein besseres Bild.","Der LNB wechselt den Satelliten.","Nichts, das ist so vorgesehen."],r:0,e:"Jedes Userband darf nur einmal vergeben werden."}],
+ s4:[
+  {typ:"zu",k:"IA1",f:"Ordne die Winkel zu.",p:[["Azimut","Himmelsrichtung"],["Elevation","Höhenwinkel"],["Skew","Drehung des LNB"]],e:"Alle drei müssen stimmen, damit die MER hoch ist."},
+  {typ:"mc",k:"IA2",f:"8PSK-Signal: Pegel 70 dBµV, MER 9 dB. Was tust du?",o:["Antenne und LNB genauer ausrichten","Verstärker einbauen","Pegel weiter erhöhen","nichts, 70 dBµV sind genug"],r:0,e:"Der Pegel passt. Die MER liegt unter 14 dB, das Signal ist nicht sauber."},
+  {typ:"mc",k:"IB2",f:"An allen Dosen fehlen die horizontalen Low-Band-Sender. Wo suchst du?",o:["am LNB-Ausgang H-Low, seinem Kabel und dem Eingang am Multischalter","an jeder einzelnen Dose","am Fernseher im Wohnzimmer","am Netzstecker des Receivers"],r:0,e:"Eine Ebene fehlt überall: Der Fehler liegt vor dem Multischalter in genau diesem Weg."},
+  {typ:"mc",k:"IB2",f:"Nur an der Dose im Büro fehlen alle High-Band-Sender. Was ist wahrscheinlich?",o:["Das 22-kHz-Signal dieses Receivers kommt nicht an.","Der Satellit sendet nicht.","Die Antenne ist verdreht.","Der Quattro-LNB ist defekt."],r:0,e:"Nur eine Dose betroffen, also Receiver-Einstellung, Dose oder Leitung prüfen."},
+  {typ:"zahl",k:"IA2",f:"MER 17,2 dB, nötig sind 14 dB. Wie groß ist die Reserve?",l:3.2,nk:1,einheit:"dB",e:"17,2 − 14 = 3,2 dB"}],
  a1:[
   {typ:"zu",k:"IA1",f:"Ordne die Frequenzbereiche zu.",p:[["UKW-Radio","87,5–108 MHz"],["DAB+","174–230 MHz"],["DVB-T2 HD","ca. 470–694 MHz"],["DVB-S/S2","10,7–12,75 GHz"]],e:"Diese Bereiche solltest du auswendig kennen."},
   {typ:"mc",k:"IA1",f:"Welcher Frequenzbereich liegt im Koaxkabel zwischen LNB und Receiver an?",o:["Sat-ZF 950–2150 MHz","10,7–12,75 GHz","47–862 MHz","174–230 MHz"],r:0,e:"Das LNB setzt 10,7–12,75 GHz in die Sat-Zwischenfrequenz 950–2150 MHz um."},
@@ -744,7 +851,7 @@ function seiteStart(){
   <p>Hier siehst du alle Themen von Lernfeld 11. Ein Thema wird freigeschaltet, sobald es im Unterricht dran ist. In jedem Thema findest du <b>Erklärungen</b> mit interaktiven Grafiken, <b>Karteikarten</b>, ein <b>Quiz</b> (bestanden ab 80 %) und <b>Rechentrainer</b> mit immer neuen Aufgaben.</p>
   <p class="klein">Lernfeld 11: Kommunikationssysteme planen und realisieren · Dein Fortschritt wird nur in diesem Browser gespeichert. Es werden keine Namen oder persönlichen Daten erfasst.</p></div>
  <div class="raster">${THEMEN.map(t=>{
-  if(!t.aktiv) return `<div class="station zu"><span class="badge">🔒 folgt</span><div class="nr">Thema ${t.nr}</div><div class="icon">${t.icon}</div><h3>${t.titel}</h3><p>${t.text}</p></div>`;
+  if(!t.aktiv&&!(stand.lehrer&&THEMA_ST[t.id])) return `<div class="station zu"><span class="badge">🔒 folgt</span><div class="nr">Thema ${t.nr}</div><div class="icon">${t.icon}</div><h3>${t.titel}</h3><p>${t.text}</p></div>`;
   const fp=themaFortschritt(t.id), fertig=(stand.quiz[testId(t.id)]||0)>=80;
   return `<div class="station" onclick="zeige('${t.id}')"><span class="badge ${fertig?'ok':''}">${fertig?'✓ abgeschlossen':'offen'}</span><div class="nr">Thema ${t.nr}</div><div class="icon">${t.icon}</div><h3>${t.titel}</h3><p>${t.text}</p>
    <div class="balken"><div style="width:${fp}%"></div></div><div class="status">Stationen bestanden: ${fp} %</div></div>`;}).join("")}</div>`;
@@ -754,7 +861,7 @@ function seiteThema(t){
  $("#app").innerHTML = `
  <div class="karte"><button class="btn zweit klein" onclick="zeige('start')">← Übersicht LF 11</button>
   <h2 style="margin-top:12px">${T.icon} Thema ${T.nr}: ${T.titel}</h2>
-  <div class="merke"><b>Leitsituation:</b> ${LEIT[t]}</div>
+  <div class="merke"><b>${t==="ant"?"Leitsituation:":"Bezug:"}</b> ${LEIT[t]}</div>
   <h3>Dein Lernpfad</h3>
   <p class="klein">Alle Stationen sind offen. Die Reihenfolge von oben nach unten ist empfohlen. Kennst du deine Schwächen (Punktmatrix unten, Quizergebnisse), starte direkt dort. Eine Station gilt ab 80 % im Quiz als geschafft ✓.</p>
   <div class="pfad">${STL.map((s,i)=>{const q=stand.quiz[s.id],kp=KARTEN[s.id]?kartenFortschritt(s.id):null;
@@ -836,7 +943,7 @@ function quizEnde(){
  document.getElementById(Q.ziel).innerHTML=`<div class="ergebnis">${pz} % – ${pz>=80?'bestanden ✓':'noch nicht bestanden'}</div><p>${Q.punkte} von ${Q.fragen.length} Fragen richtig.</p>${koordTabelle()}
   ${falsch.length?`<div class="merke"><b>Das wiederholst du noch einmal:</b><ul>${falsch.map(x=>`<li>${x.f}</li>`).join("")}</ul></div>`:''}
   ${pz>=80&&n?`<p><button class="btn gruen" onclick="zeige('${n.id}')">Weiter zu: ${n.titel} →</button></p>`:""}
-  ${pz>=80&&st&&st.test?`<div class="feedback ok">🎉 <b>Thema abgeschlossen!</b> Zeig dein Ergebnis deiner Lehrkraft – dann planst du mit Frau Kernbach die neue Anlage.</div>`:""}
+  ${pz>=80&&st&&st.test?`<div class="feedback ok">🎉 <b>Thema abgeschlossen!</b> Zeig dein Ergebnis deiner Lehrkraft${qt==="ant"?" – dann planst du mit Frau Kernbach die neue Anlage.":"."}</div>`:""}
   ${pz<80?`<div class="hinweis">Unter 80 %: Wiederhole die Erklärung und die Karteikarten zu den falschen Fragen und versuch es noch einmal.</div>`:""}
   <button class="btn ${pz>=80?'zweit':''}" onclick="quizStart(Q.name,Q.fragen,Q.ziel,Q.speicherId)">Quiz wiederholen</button> <button class="btn zweit" onclick="zeige('${qt}')">Zum Lernpfad</button>`;
 }
