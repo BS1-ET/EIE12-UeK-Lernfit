@@ -633,17 +633,30 @@ function msViz(z){
  s+=tx(244,240,"5 Dosen, jede mit eigenem Kabel","middle",11)+tx(410,196,"3 Abschluss-","middle",10)+tx(410,208,"widerstände","middle",10);
  document.getElementById(z).innerHTML=sv(600,250,s,620);
 }
-let MERW=16;
+let MERW=16,MERM="q";
 function merViz(z){
- const el=document.getElementById(z);
- el.innerHTML=`<div class="merke"><b>Ausprobieren:</b> Schiebe den MER-Wert und beobachte die Punktwolken (QPSK).<br><input type="range" min="4" max="20" step="1" value="${MERW}" style="width:100%;max-width:420px" aria-label="MER in dB" oninput="MERW=+this.value;merBild()"> <b id="merw"></b><div id="merb"></div></div>`;
+ const el=document.getElementById(z),F=[["#e3170a","innen: sehr viele Treffer"],["#ff8c00",""],["#ffe600",""],["#22b14c",""],["#2f5bff","außen: wenige Treffer"]];
+ el.innerHTML=`<div class="merke"><b>Ausprobieren:</b> Schiebe den MER-Wert und beobachte die Punktwolken.<br><span id="merm"></span><br><input type="range" min="4" max="20" step="1" value="${MERW}" style="width:100%;max-width:420px" aria-label="MER in dB" oninput="MERW=+this.value;merBild()"> <b id="merw"></b><canvas id="merb" width="320" height="320" role="img" style="width:100%;max-width:320px;border-radius:8px;display:block;margin:8px 0"></canvas><span style="font-size:13px">${F.map(([c,t],i)=>`${i===4?" ":""}${i===0?t+" ":""}<span style="display:inline-block;width:18px;height:12px;background:${c}"></span>${i===4?" "+t:""}`).join("")}</span><p id="mert" style="margin:8px 0 0"></p></div>`;
  merBild();
 }
 function merBild(){
- const sg=80*Math.pow(10,-MERW/20)/Math.SQRT2;let s=LN(10,120,230,120,"#999",1)+LN(120,10,120,230,"#999",1),q=7;const zf=()=>{q=(q*16807)%2147483647;return q/2147483647;};
- [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([a,b])=>{for(let i=0;i<60;i++){const r=Math.sqrt(-2*Math.log(zf())),w=2*Math.PI*zf();s+=`<circle cx="${Math.max(12,Math.min(228,120+a*56.6+r*Math.cos(w)*sg)).toFixed(1)}" cy="${Math.max(12,Math.min(228,120+b*56.6+r*Math.sin(w)*sg)).toFixed(1)}" r="2" fill="#1565c0" fill-opacity=".55"/>`;}});
- $("#merb").innerHTML=sv(240,240,s,260);
- $("#merw").textContent=MERW+" dB – "+(MERW>=14?"sauber, gute Reserve":MERW>=11?"Richtwert für QPSK erreicht, wenig Reserve":"zu niedrig, Bitfehler drohen");
+ const q=MERM==="q",N=q?4:8,soll=q?11:14,c=$("#merb"),g=c.getContext("2d"),R=q?92:108,Z=2,B=320,sg=R*Math.pow(10,-MERW/20)/Math.SQRT2,sp=Math.pow(10,(MERW-soll-2)/10);
+ $("#merm").innerHTML=[["q","QPSK (DVB-S)"],["8","8PSK (DVB-S2)"]].map(([m,t])=>`<button class="btn ${MERM===m?'':'zweit'}" onclick="MERM='${m}';merBild()">${t}</button>`).join(" ");
+ let r=7;const zf=()=>{r=(r*16807)%2147483647;return r/2147483647;};
+ const P=[];for(let i=0;i<N;i++){const w=(q?45:0)+i*360/N;P.push([160+R*Math.cos(w*Math.PI/180),160-R*Math.sin(w*Math.PI/180)]);}
+ g.fillStyle="#000";g.fillRect(0,0,B,B);
+ for(let y=0;y<B;y+=Z)for(let x=0;x<B;x+=Z){
+  let d=0;for(const [a,b] of P)d+=Math.exp(-((x+1-a)**2+(y+1-b)**2)/(2*sg*sg));
+  d*=sp;const zu=zf(),v=d*(.75+.5*zf());
+  if(zu>1-Math.exp(-9*d))continue;
+  g.fillStyle=v>.72?"#e3170a":v>.48?"#ff8c00":v>.3?"#ffe600":v>.11?"#22b14c":"#2f5bff";g.fillRect(x,y,Z,Z);}
+ g.strokeStyle="#fff";g.lineWidth=1;g.beginPath();
+ for(let i=0;i<N/2;i++){const w=(q?i*90:22.5+i*45)*Math.PI/180,l=152;g.moveTo(160-l*Math.cos(w),160+l*Math.sin(w));g.lineTo(160+l*Math.cos(w),160-l*Math.sin(w));}
+ g.stroke();
+ const gut=MERW>=soll+3,ok=MERW>=soll;
+ $("#merw").textContent=MERW+" dB – "+(gut?"sauber, gute Reserve":ok?"Richtwert für "+(q?"QPSK":"8PSK")+" erreicht, wenig Reserve":"zu niedrig, Bitfehler drohen");
+ $("#mert").innerHTML=gut?"Kleine Wolken mit <b>rotem Kern</b>: Fast alle Symbole landen nahe am Sollpunkt.":ok?"Die Wolken werden größer, der Kern ist nur noch wenig rot oder orange.":"Der rote Kern fehlt, die Wolken laufen auseinander. Punkte jenseits der weißen Linien liest der Receiver falsch.";
+ c.setAttribute("aria-label",`Konstellationsdiagramm ${q?"QPSK":"8PSK"} bei ${MERW} dB MER`);
 }
 const SAT_SKRIPT=[{f:"Ein Transponder sendet auf 10 936 MHz vertikal. Berechne die Sat-ZF.",l:1186,nk:0,einheit:"MHz",hilfen:["Liegt die Frequenz unter oder über 11 700 MHz?","Low-Band: minus 9 750 MHz. High-Band: minus 10 600 MHz."],weg:"Low-Band: 10 936 − 9 750 = 1 186 MHz, 14 V, 22 kHz aus"}];
 function satZufall(){
