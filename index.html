@@ -248,7 +248,7 @@ const THEMEN = [
  {id:"ant", nr:1, icon:"📡", titel:"Grundlagen der Antennentechnik", text:"Frequenzen, Pegel und Dämpfung, Pegelplan, Koaxialkabel, Antennensteckdosen, Verteiler und Abzweiger, Netzstrukturen, Mast und Erdung", aktiv:true},
  {id:"sat", nr:2, icon:"🛰️", titel:"Satellitenempfang DVB-S/S2", text:"LNB, Sat-ZF, Schaltsignale, Multischalter, Einkabel, Messen mit MER und BER"},
  {id:"bk", nr:3, icon:"🏢", titel:"Kabelanschluss DVB-C und Verstärkertechnik", text:"Hausnetz im Stern, Verstärker einstellen, Rückweg, Fehler finden"},
- {id:"t2", nr:4, icon:"📶", titel:"DVB-T2 HD und DAB+", text:"Terrestrischer Empfang, Antennenauswahl, Planungsaufgabe"},
+ {id:"t2", nr:4, icon:"📶", titel:"DVB-T2 HD und DAB+", text:"Kanäle und Blöcke, Wellenlänge, Polarisation, Antenne ausrichten, messen und beraten"},
  {id:"plan", nr:5, icon:"📐", titel:"Empfangsanlagen planen und einmessen", text:"10 Planungsschritte, Messempfänger, MER und BER"},
  {id:"ip", nr:6, icon:"🌐", titel:"SAT>IP und IP-TV", text:"Sat-Signale im Heimnetz verteilen"},
  {id:"tk", nr:7, icon:"☎️", titel:"IP-Telefonanlage", text:"VoIP, Endgeräte, Planung im Büro"},
@@ -279,16 +279,27 @@ const THEMA_ST = {
  {id:"b3", icon:"🔁", titel:"Rückweg", text:"Vorweg und Rückweg, Pegel am HÜP, Störungen", init:"rueckViz"},
  {id:"b4", icon:"🔎", titel:"Fehler systematisch finden", text:"Eingrenzen, Messbilder deuten, Prüfen ohne Signal", init:"bildViz"},
  {id:"btest", icon:"🏁", titel:"Abschlusstest Kabelanschluss", text:"12 gemischte Fragen – bestanden ab 80 %", test:true}
+ ],
+ t2:[
+ {id:"d1", icon:"📶", titel:"Kanäle, Wellenlänge, Polarisation", text:"UHF und VHF, Kanalmitte, Antennenlänge, waagrecht oder senkrecht", tool:["🧮 Antennen-Trainer","terrTrainer"], init:"wellenViz"},
+ {id:"d2", icon:"🧭", titel:"Ausrichten, messen, beraten", text:"Richtwirkung, Pegel und MER, Fehlerbilder, Zukunft von DVB-T2", init:"drehViz"},
+ {id:"dtest", icon:"🏁", titel:"Abschlusstest DVB-T2 und DAB+", text:"10 gemischte Fragen – bestanden ab 80 %", test:true}
  ]
 };
 const STATIONEN=[].concat(...Object.entries(THEMA_ST).map(([t,a])=>a.map(x=>Object.assign(x,{thema:t}))));
-const TEST_ANZ={ant:{n:14,anz:{a1:1,a2:2,a3:2,a4:2,a5:2,a6:2,a7:1,a8:2}},sat:{n:12,anz:{s1:2,s2:4,s3:3,s4:3}},bk:{n:12,anz:{b1:3,b2:4,b3:2,b4:3}}};
+const TEST_ANZ={ant:{n:14,anz:{a1:1,a2:2,a3:2,a4:2,a5:2,a6:2,a7:1,a8:2}},sat:{n:12,anz:{s1:2,s2:4,s3:3,s4:3}},bk:{n:12,anz:{b1:3,b2:4,b3:2,b4:3}},t2:{n:10,anz:{d1:5,d2:5}}};
 const LEIT={
+ t2:`Gehört zu LS 1 und 2 „Kein Bild bei Familie Ziegler“: Ursache finden, Antenne einmessen, ehrlich beraten. Hier übst du die Grundlagen mit anderen Zahlen.`,
  bk:`Gehört zu LS 2 bis 4 „Wohnhaus Lindenweg 8“: gutes Hausnetz, genug Signal an jeder Dose, Fehler finden. Hier übst du die Grundlagen mit anderen Zahlen.`,
  sat:`Gehört zu LS 2 bis 4 „Fernsehen für Familie Wagner“: Vom Satelliten ins Kabel, Anlage aufbauen, Signal messen. Hier übst du die Grundlagen mit anderen Zahlen.`,
  ant:`Du arbeitest bei der <i>Elektro Waldstein GmbH</i> in Bayreuth (fiktiv). Die Wohnbau Roter Main eG lässt in einem Mehrfamilienhaus die alte Antennenanlage erneuern. Deine Meisterin Frau Kernbach nimmt dich zur Bestandsaufnahme mit: Auf dem Dach stehen ein Mast mit UKW- und DVB-T-Antenne und eine Sat-Schüssel, im Keller hängt ein Verstärker, in den Wohnungen gibt es alte Durchgangsdosen in Reihe. Mehrere Mieter klagen über schlechten Empfang. Frau Kernbach will, dass du <b>die Bauteile benennen</b>, <b>Pegel berechnen und bewerten</b> und <b>erklären kannst, warum eine Sternstruktur besser wäre</b>. Erst nach dem bestandenen Abschlusstest planst du mit ihr die neue Anlage.`
 };
-const ZIELE_T = {bk:[
+const ZIELE_T = {t2:[
+ ["IA1","nennen Frequenzbereich, Kanal- oder Blockbreite und Polarisation von DVB-T2 und DAB+."],
+ ["IA2","erklären Richtwirkung, Polarisation, Schutzintervall und Gleichwellennetz."],
+ ["IA3","berechnen Kanalmitte, Wellenlänge, Dipollänge, Vor-Rück-Verhältnis und Pegel."],
+ ["IB2","wählen die passende Antenne aus, bewerten Messwerte und grenzen Fehler ein."],
+ ["IC2","beraten ehrlich und nennen offene Punkte."]],bk:[
  ["IA1","nennen die Bauteile im Hausnetz sowie die Frequenzbereiche von Vorweg und Rückweg."],
  ["IA2","erklären Baum- und Sternnetz, Dämpfung, Entzerrung, Übersteuerung und Rückweg."],
  ["IA3","berechnen Pegel an der Dose und am HÜP, nötige Verstärkung und Schräglage."],
@@ -723,7 +734,59 @@ function bkZufall(){
 }
 function bkTrainer(z){starteTrainer(z,"bk",BK_SKRIPT,bkZufall);}
 
+/* ---------- Thema 4: DVB-T2 HD und DAB+ ---------- */
+const WL=[["DVB-T2, Kanal 22",482,"h"],["DVB-T2, Kanal 47",682,"h"],["DAB+, 199,36 MHz",199.36,"v"],["DAB+, 227,36 MHz",227.36,"v"]];
+let WI=0;
+function wellenViz(z){
+ const [n,f,p]=WL[WI],l=300/f,h=l/2,px=h*250,c=p==="h"?"#1565c0":"#2e7d32";
+ let s=p==="h"?LN(210,120,210,205,"#777",7)+LN(210-px/2,120,202,120,c,7)+LN(218,120,210+px/2,120,c,7):LN(150,20,150,215,"#777",7)+LN(150,115,200,115,"#777",4)+LN(205,115-px/2,205,107,c,7)+LN(205,123,205,115+px/2,c,7);
+ s+=`<circle cx="${p==="h"?210:205}" cy="${p==="h"?120:115}" r="9" fill="#fff" stroke="${c}" stroke-width="3"/>`+tx(300,60,"λ = 300 : "+de(f)+" = "+fx(l,2)+" m")+tx(300,84,"λ/2 = "+fx(h,2)+" m","start",15,c,"bold")+tx(300,108,p==="h"?"Stab liegt waagrecht":"Stab steht senkrecht");
+ document.getElementById(z).innerHTML=`<div class="merke"><b>Ausprobieren:</b> Wie lang ist ein λ/2-Dipol?<br>${WL.map((x,i)=>bkBtn(i===WI,`WI=${i};wellenViz('${z}')`,x[0])).join(" ")}${sv(520,225,s,540)}<span class="klein">Alle vier Stäbe im gleichen Maßstab. Polarisation wie beim Sender Ochsenkopf.</span></div>`;
+}
+let DR={s:"t",p:"v",w:120};
+const drPegel=(s,p,w)=>Math.max(12,(s==="t"?57:51)-Math.min(21,3*Math.pow(Math.abs(w)/25,2))-((s==="t")===(p==="h")?0:15));
+function drehViz(z){
+ document.getElementById(z).innerHTML=`<div class="merke"><b>Ausprobieren:</b> Dreh und kipp die Antenne, bis der Pegel möglichst groß ist.<br>Signal <span id="drs"></span><br>Antenne <span id="drp"></span><br>Richtung <input type="range" min="-180" max="180" step="5" value="${DR.w}" style="width:100%;max-width:360px" aria-label="Abweichung von der Senderrichtung in Grad" oninput="DR.w=+this.value;drehBild()"> <b id="drw"></b><div id="drb"></div><p class="klein">Vereinfachtes Modell: Die Antenne empfängt hier VHF und UHF gleich gut. Echte Werte weichen ab.</p></div>`;
+ drehBild();
+}
+function drehBild(){
+ const {s,p,w}=DR,L=drPegel(s,p,w),min=s==="t"?39:28,ok=L>=min,y=v=>190-(v-10)*3,pol=(s==="t")===(p==="h");
+ $("#drs").innerHTML=[["t","DVB-T2"],["d","DAB+"]].map(([k,t])=>bkBtn(s===k,`DR.s='${k}';drehBild()`,t)).join(" ");
+ $("#drp").innerHTML=[["h","waagrecht"],["v","senkrecht"]].map(([k,t])=>bkBtn(p===k,`DR.p='${k}';drehBild()`,t)).join(" ");
+ $("#drw").textContent=(w<0?"−":w>0?"+":"")+Math.abs(w)+"°";
+ let g=tx(120,16,"Sender","middle",13,"#2e7d32","bold")+LN(120,22,120,50,"#2e7d32",2,"4 4")+`<circle cx="120" cy="115" r="62" fill="none" stroke="#dadce0"/><g transform="rotate(${w} 120 115)">`+LN(120,155,120,72,"#1565c0",4)+`<path d="M111 80 L120 64 L129 80 z" fill="#1565c0"/>`+(p==="h"?LN(98,105,142,105,"#1565c0",4)+LN(94,127,146,127,"#1565c0",4)+LN(90,149,150,149,"#1565c0",4):[105,127,149].map(v=>`<circle cx="120" cy="${v}" r="5" fill="#1565c0"/>`).join(""))+`</g>`+tx(120,198,"Blick von oben","middle",12);
+ g+=`<rect x="290" y="40" width="50" height="150" fill="#f1f3f4" stroke="#555"/><rect x="290" y="${y(L)}" width="50" height="${190-y(L)}" fill="${ok?"#1565c0":"#C62828"}"/>`+tx(315,28,fx(L,1)+" dBµV","middle",15,"#202124","bold")+LN(282,y(min),348,y(min),"#2e7d32",2.5)+tx(354,y(min)+4,"min. "+min,"start",12,"#2e7d32");
+ $("#drb").innerHTML=sv(430,205,g,460)+`<p><b>${ok?"✓ Mindestpegel erreicht.":"✗ Unter dem Mindestpegel."}</b> ${pol?"Die Polarisation passt.":"Falsche Polarisation, das kostet hier 15 dB."}</p>`;
+}
+const TERR_SKRIPT=[{f:"Auf welcher Frequenz liegt die Mitte von Kanal 23?",l:490,nk:0,einheit:"MHz",hilfen:["Jeder Kanal ist 8 MHz breit.","f = 306 MHz + Kanal · 8 MHz"],weg:"306 + 23 · 8 = 490 MHz"}];
+function terrZufall(){
+ const art=Math.floor(Math.random()*6),k=wahl([22,24,25,27,29,31,32,35,36,38,39,41,42,43,44,46,48]),f=306+8*k;
+ if(art===0)return{f:`Auf welcher Frequenz liegt die Mitte von Kanal ${k}?`,l:f,nk:0,einheit:"MHz",hilfen:["Jeder Kanal ist 8 MHz breit.","f = 306 MHz + Kanal · 8 MHz"],weg:`306 + ${k} · 8 = ${f} MHz`};
+ if(art===1)return{f:`Das Messgerät zeigt die Kanalmitte ${f} MHz an. Welcher DVB-T2-Kanal ist das?`,l:k,nk:0,einheit:"(Kanal)",hilfen:["Stelle f = 306 MHz + Kanal · 8 MHz um.","Kanal = (f − 306 MHz) : 8 MHz"],weg:`(${f} − 306) : 8 = ${k}`};
+ if(art===2)return{f:`Wie groß ist die Wellenlänge bei ${f} MHz?`,l:300/f,nk:2,einheit:"m",hilfen:["Hohe Frequenz heißt kurze Welle.","λ in m = 300 : f in MHz"],weg:`300 : ${f} = ${fx(300/f,2)} m`};
+ if(art===3){const d=wahl([174.928,181.936,188.928,195.936,202.928,209.936,216.928,223.936]);return{f:`Ein DAB+-Block liegt bei ${fx(d,3)} MHz. Wie lang ist ein λ/2-Dipol dafür?`,l:150/d,nk:2,einheit:"m",hilfen:["Berechne zuerst λ = 300 : f.","Der Dipol ist halb so lang wie λ."],weg:`300 : ${fx(d,3)} : 2 = ${fx(150/d,2)} m`};}
+ if(art===4){const v=zufall(52,66,.1),h=v-zufall(12,25,.1);return{f:`Von vorn misst du ${fx(v,1)} dBµV, von hinten ${fx(h,1)} dBµV. Wie groß ist das Vor-Rück-Verhältnis?`,l:v-h,nk:1,einheit:"dB",hilfen:["Gesucht ist der Unterschied der beiden Pegel.","Vor-Rück-Verhältnis = Pegel vorn − Pegel hinten"],weg:`${fx(v,1)} − ${fx(h,1)} = ${fx(v-h,1)} dB`};}
+ const a=zufall(48,60),w=zufall(.5,1.5,.5),c=zufall(1.5,6,.5),d=zufall(2,5);return{f:`An der Antenne liegen ${a} dBµV. Weiche ${fx(w,1)} dB, Kabel ${fx(c,1)} dB, Dose ${d} dB. Welcher Pegel liegt an der Dose?`,l:a-w-c-d,nk:1,einheit:"dBµV",hilfen:["Alle Bauteile dämpfen.","Pegel Dose = Antenne − Weiche − Kabel − Dose"],weg:`${a} − ${fx(w,1)} − ${fx(c,1)} − ${d} = ${fx(a-w-c-d,1)} dBµV`};
+}
+function terrTrainer(z){starteTrainer(z,"terr",TERR_SKRIPT,terrZufall);}
+
 const INFO = {
+d1:()=>`<p><b>Terrestrisch</b> heißt: Das Signal kommt von einem Sendemast auf der Erde.</p>
+ <table><tr><th></th><th>DVB-T2 HD (Fernsehen)</th><th>DAB+ (Radio)</th></tr><tr><td><b>Bereich</b></td><td>UHF, 470–694 MHz</td><td>VHF Band III, 174–230 MHz</td></tr><tr><td><b>Einteilung</b></td><td>Kanäle 21–48, je 8 MHz</td><td>Blöcke, je rund 1,5 MHz</td></tr><tr><td><b>Übertragung</b></td><td>OFDM, oft 64-QAM</td><td>OFDM mit DQPSK, sehr robust</td></tr><tr><td><b>Sender Ochsenkopf</b></td><td>horizontal polarisiert</td><td>vertikal polarisiert</td></tr></table>
+ <div class="merke" style="font-size:16px"><b>f = 306 MHz + Kanal · 8 MHz</b> &nbsp;·&nbsp; <b>λ in m = 300 : f in MHz</b></div>
+ <p><b>Beispiel Kanal 25:</b> 306 + 25 · 8 = <b>506 MHz</b>; λ = 300 : 506 = <b>0,59 m</b>; ein λ/2-Dipol ist rund <b>0,30 m</b> lang.</p>
+ <div id="viz"></div>
+ <ul><li><b>Polarisation:</b> Die Stäbe der Antenne müssen so liegen wie beim Sender, sonst sinkt der Pegel deutlich.</li><li><b>Schutzintervall:</b> Vor jedem Symbol wird dessen Ende noch einmal gesendet. Echos, die in dieser Zeit ankommen, stören nicht.</li><li><b>Gleichwellennetz:</b> Mehrere Sender strahlen dasselbe Programmpaket auf derselben Frequenz aus.</li><li><b>Antennenweiche:</b> verbindet eine VHF- und eine UHF-Antenne mit einem Kabel.</li></ul>
+ ${TB("Frequenzbereiche, Antennen, Polarisation")}`,
+d2:()=>`<ol><li>System und Kanal oder Block am Messgerät einstellen</li><li>Antenne grob mit dem Kompass zum Sender drehen</li><li>fein drehen, bis die <b>MER</b> am größten ist, Pegel kontrollieren</li><li><b>alle</b> Kanäle messen</li><li>festziehen, noch einmal messen, Werte notieren</li></ol>
+ <div id="viz"></div>
+ <table><tr><th>Signal</th><th>Pegel an der Dose</th></tr><tr><td><b>DVB-T2, 64-QAM</b></td><td>39–74 dBµV</td></tr><tr><td><b>DAB+</b></td><td>28–94 dBµV</td></tr></table>
+ <p class="klein">Nach Herstellerangaben (Kathrein) zur EN 60728-1. Die Mindestwerte enthalten eine Reserve.</p>
+ <div class="merke"><b>Vor-Rück-Verhältnis = Pegel von vorn − Pegel von hinten</b><br>Beispiel: 59 dBµV − 43 dBµV = 16 dB</div>
+ <table><tr><th>Fehlerbild</th><th>Denkrichtung</th></tr><tr><td>alle Kanäle eines Senders plötzlich weg</td><td>Sender abgeschaltet? Senderinformation prüfen</td></tr><tr><td>Pegel gut, aber keine Programme</td><td>Sendersuchlauf fehlt</td></tr><tr><td>Bild setzt nur bei Wind aus</td><td>Antenne oder Stecker lose</td></tr></table>
+ <p><b>Zukunft (Stand Dezember 2026):</b> Der BR betreibt nur noch 16 statt 26 DVB-T2-Standorte. Ein Ende vor 2031 ist nicht geplant, danach ist es offen. DAB+ wird weiter ausgebaut. Privatsender gibt es vom Ochsenkopf nicht.</p>
+ <div class="achtung"><b>Sicherheit:</b> Aufs Dach nur mit Absturzsicherung. Bei Außenantennen Erdung und Potentialausgleich prüfen.</div>
+ ${TB("Pegel an Antennensteckdosen, Antennen ausrichten")}`,
 b1:()=>`<p>Am <b>HÜP</b> (Hausübergabepunkt) endet das Netz des Kabelbetreibers. Nur er darf ihn öffnen. Dahinter beginnt das Hausnetz.</p>
  <div id="viz"></div>
  <table><tr><th>Bauteil</th><th>Aufgabe</th></tr><tr><td><b>Verstärker mit Rückweg</b></td><td>hebt den Vorweg an, lässt den Rückweg durch</td></tr><tr><td><b>Verteiler</b></td><td>teilt das Signal auf, alle Ausgänge dämpfen gleich</td></tr><tr><td><b>Multimediadose</b></td><td>Anschlüsse für Radio, TV und Data (Kabelrouter)</td></tr><tr><td><b>Durchgangsdose</b></td><td>Eingang und Ausgang, gibt das Signal weiter</td></tr><tr><td><b>Enddose, Einzeldose</b></td><td>nur ein Eingang</td></tr><tr><td><b>Abschlusswiderstand 75 Ω</b></td><td>verhindert Reflexionen an offenen Ausgängen</td></tr></table>
@@ -834,6 +897,8 @@ a8:()=>`<p>Antennen müssen sicher befestigt sein. Der Wind drückt auf jede Ant
 
 /* ---------- Karteikarten ---------- */
 const KARTEN = {
+ d1:[["Frequenzbereich von <b>DVB-T2 HD</b>?","UHF, <b>470–694 MHz</b> (Kanal 21–48)"],["Frequenzbereich von <b>DAB+</b>?","VHF Band III, <b>174–230 MHz</b>"],["Wie berechnest du die Kanalmitte bei DVB-T2?","f = 306 MHz + Kanal · 8 MHz"],["Kurzformel für die Wellenlänge?","λ in m = <b>300 : f in MHz</b>"],["Wie lang ist ein einfacher Dipol?","etwa <b>λ/2</b>"],["Polarisation am Ochsenkopf?","DVB-T2 <b>horizontal</b>, DAB+ <b>vertikal</b>"],["Was ist ein <b>Gleichwellennetz</b>?","Mehrere Sender strahlen dasselbe Programmpaket auf derselben Frequenz aus."],["Wozu dient das <b>Schutzintervall</b>?","Echos, die in dieser Zeit ankommen, stören nicht."]],
+ d2:[["Wonach richtest du die Antenne fein aus?","nach der größten <b>MER</b>, der Pegel dient zur Kontrolle"],["Mindestpegel DVB-T2 (64-QAM) an der Dose?","<b>39 dBµV</b>"],["Mindestpegel DAB+ an der Dose?","<b>28 dBµV</b>"],["Was ist das <b>Vor-Rück-Verhältnis</b>?","Pegel von vorn − Pegel von hinten"],["Pegel gut, aber keine Programme. Was fehlt?","der Sendersuchlauf"],["Alle Kanäle eines Senders plötzlich weg. Was prüfst du?","ob der Sender noch in Betrieb ist"],["Wie lange gibt es DVB-T2 noch?","Ein Ende vor 2031 ist nicht geplant, danach ist es offen (Stand 12/2026)."]],
  b1:[["Was ist der <b>HÜP</b>?","Hausübergabepunkt: Hier endet das Netz des Kabelbetreibers."],["Größter Vorteil des <b>Sternnetzes</b>?","Ein Fehler stört nur eine Wohnung."],["Nachteil des Sternnetzes?","mehr Kabel"],["Was kommt an freie Verteilerausgänge?","Abschlusswiderstand <b>75 Ω</b>"],["Mindestquerschnitt für den Potentialausgleich?","<b>4 mm² Cu</b>"],["Woran erkennst du eine <b>Enddose</b>?","Sie hat nur einen Kabelanschluss, den Eingang."]],
  b2:[["Zulässiger Pegel an der Dose bei 256-QAM?","<b>54–74 dBµV</b>"],["Was macht der Einsteller <b>Dämpfung</b>?","Er senkt alle Frequenzen gleich stark."],["Was macht die <b>Entzerrung</b>?","Sie senkt niedrige Frequenzen stärker als hohe."],["Was ist die <b>Schräglage</b>?","Pegelunterschied zwischen niedrigem und hohem Kanal"],["Kennzeichen eines übersteuerten Verstärkers?","Pegel hoch, MER schlecht"],["Wie berechnest du die einzustellende Dämpfung?","Grundverstärkung − nötige Verstärkung"]],
  b3:[["Übliche Frequenzen im <b>Rückweg</b>?","<b>5–65 MHz</b>"],["Übliche Frequenzen im <b>Vorweg</b>?","<b>85–1 006 MHz</b>"],["Wer sendet im Rückweg?","der Kabelrouter in der Wohnung"],["Welche Richtung braucht Fernsehen?","nur den Vorweg"],["Warum ist Schirmung im Rückweg so wichtig?","Die Störungen aller Wohnungen laufen zusammen."]],
@@ -854,6 +919,23 @@ const KARTEN = {
 
 /* ---------- Quiz ---------- */
 const QUIZ = {
+ d1:[
+  {typ:"zu",k:"IA1",f:"Ordne die Frequenzbereiche zu.",p:[["DVB-T2 HD","470–694 MHz"],["DAB+","174–230 MHz"],["UKW","87,5–108 MHz"]],e:"DVB-T2 liegt im UHF-Bereich, DAB+ im VHF-Bereich."},
+  {typ:"zahl",k:"IA3",f:"Auf welcher Frequenz liegt die Mitte von Kanal 45?",l:666,nk:0,einheit:"MHz",e:"306 + 45 · 8 = 666 MHz"},
+  {typ:"zahl",k:"IA3",f:"Das Messgerät zeigt die Kanalmitte 530 MHz an. Welcher Kanal ist das?",l:28,nk:0,einheit:"(Kanal)",e:"(530 − 306) : 8 = 28"},
+  {typ:"zahl",k:"IA3",f:"Wie groß ist die Wellenlänge bei 570 MHz?",l:300/570,nk:2,einheit:"m",e:"300 : 570 = 0,53 m"},
+  {typ:"zahl",k:"IA3",f:"Wie lang ist ein λ/2-Dipol für 192,352 MHz (DAB+)?",l:150/192.352,nk:2,einheit:"m",e:"λ = 300 : 192,352 = 1,56 m; die Hälfte sind 0,78 m"},
+  {typ:"mc",k:"IB2",f:"Ein Sender strahlt DAB+ vertikal ab. Wie montierst du die Antenne?",o:["mit senkrechtem Stab","mit waagrechtem Stab","schräg nach unten","mit dem Stab zum Boden im Keller"],r:0,e:"Die Antenne muss zur Polarisation des Senders passen."},
+  {typ:"mc",k:"IA2",f:"Warum stört ein Echo vom Berg den Empfang meist nicht?",o:["Es kommt innerhalb des Schutzintervalls an.","Berge schlucken alle Funkwellen.","Der Receiver schaltet dann auf UKW um.","Echos haben eine andere Frequenz."],r:0,e:"OFDM mit Schutzintervall verträgt Echos, solange sie nicht zu spät kommen."},
+  {typ:"mc",k:"IB2",f:"Eine VHF- und eine UHF-Antenne sollen auf ein gemeinsames Kabel. Was baust du ein?",o:["eine Antennenweiche VHF/UHF","einen Multischalter","einen Abschlusswiderstand","einen LNB"],r:0,e:"Die Weiche trennt die Frequenzbereiche und führt sie verlustarm zusammen."}],
+ d2:[
+  {typ:"mc",k:"IB2",f:"Stellung A: 51 dBµV, MER 19 dB. Stellung B: 50 dBµV, MER 25 dB. Welche wählst du?",o:["B, weil das Signal sauberer ist","A, weil der Pegel höher ist","keine, beide Pegel sind zu klein","egal, beide sind gleich gut"],r:0,e:"1 dB weniger Pegel ist unwichtig, 6 dB mehr MER bringen deutlich mehr Reserve."},
+  {typ:"zahl",k:"IA3",f:"Von vorn misst du 57,3 dBµV, von hinten 36,6 dBµV. Wie groß ist das Vor-Rück-Verhältnis?",l:20.7,nk:1,einheit:"dB",e:"57,3 − 36,6 = 20,7 dB"},
+  {typ:"zahl",k:"IA3",f:"An der Dose liegen bei DVB-T2 46,8 dBµV. Wie groß ist die Reserve zum Mindestpegel?",l:7.8,nk:1,einheit:"dB",e:"46,8 − 39 = 7,8 dB"},
+  {typ:"zahl",k:"IA3",f:"DAB-Antenne 41,5 dBµV, Weiche 1,0 dB, Kabel 3,5 dB, Dose 4 dB. Welcher Pegel liegt an der Dose?",l:33,nk:1,einheit:"dBµV",e:"41,5 − 1,0 − 3,5 − 4 = 33,0 dBµV. Das liegt über 28 dBµV."},
+  {typ:"zu",k:"IB2",f:"Ordne dem Fehlerbild den ersten Prüfschritt zu.",p:[["alle Kanäle eines Senders seit gestern weg","Senderinformation lesen"],["Pegel gut, Programmliste leer","Suchlauf starten"],["Aussetzer nur bei Wind","Befestigung und Stecker prüfen"],["Fernsehen gut, nur DAB+ fehlt","DAB-Antenne und Weiche prüfen"]],e:"Erst überlegen, was alle betroffenen Programme gemeinsam haben."},
+  {typ:"mc",k:"IC2",f:"Ein Kunde am Ochsenkopf will RTL über die Dachantenne sehen. Was sagst du?",o:["„Vom Ochsenkopf kommen nur öffentlich-rechtliche Programme. Dafür brauchen Sie einen anderen Weg.“","„Kein Problem, einfach den Suchlauf starten.“","„Dafür müssen wir die Antenne senkrecht stellen.“","„Das geht nur nachts.“"],r:0,e:"Ehrlich beraten: Privatsender gibt es über Satellit, Kabel oder Internet."},
+  {typ:"mc",k:"IA2",f:"Warum bricht digitales Fernsehen bei sinkender Signalqualität plötzlich ab?",o:["Der Fehlerschutz gleicht Fehler nur bis zu einer Grenze aus.","Der Sender schaltet den Kunden ab.","Das Kabel wird zu heiß.","Die Antenne ändert ihre Polarisation."],r:0,e:"Bis zur Grenze ist das Bild einwandfrei, dahinter ruckelt es kurz und ist dann weg."}],
  b1:[
   {typ:"zu",k:"IA1",f:"Ordne die Bauteile zu.",p:[["HÜP","Ende des Betreibernetzes"],["Verteiler","teilt auf mehrere Leitungen auf"],["Durchgangsdose","gibt das Signal zur nächsten Dose weiter"],["Abschlusswiderstand","verhindert Reflexionen"]],e:"Alle Bauteile im Hausnetz haben 75 Ω."},
   {typ:"mc",k:"IA2",f:"Baumnetz mit sieben Dosen in Reihe. Zwischen der dritten und der vierten ist das Kabel unterbrochen. Welche Dosen haben kein Signal?",o:["die vierte bis siebte","nur die vierte","die erste bis dritte","alle sieben"],r:0,e:"Im Baumnetz fallen alle Dosen hinter der Unterbrechung aus."},
